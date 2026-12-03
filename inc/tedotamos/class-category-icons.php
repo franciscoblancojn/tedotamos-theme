@@ -29,6 +29,7 @@ class TeDotamos_Category_Icons {
 	 */
 	const RULES = array(
 		'tag'      => array( 'oferta', 'descuento', 'promo', 'outlet' ),
+		'cone'     => array( 'senaliza', 'senal', 'demarca', 'vial', 'transito', 'trafico', 'cono' ),
 		'umbrella' => array( 'impermeab', 'lluvia' ),
 		'firstaid' => array( 'emergencia', 'botiquin', 'primeros auxilios', 'brigada', 'rescate', 'camilla' ),
 		'boot'     => array( 'calzado', 'bota', 'zapat', 'tenis' ),
@@ -60,6 +61,7 @@ class TeDotamos_Category_Icons {
 			'firstaid' => 'Botiquín (emergencias)',
 			'tag'      => 'Etiqueta (ofertas)',
 			'percent'  => 'Porcentaje',
+			'cone'     => 'Cono (señalización, demarcación, vial)',
 			'tool'     => 'Herramienta',
 			'shield'   => 'Escudo',
 			'truck'    => 'Camión',

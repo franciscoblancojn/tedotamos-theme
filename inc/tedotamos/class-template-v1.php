@@ -1336,6 +1336,7 @@ class TeDotamos_Template_V1 {
 			'firstaid' => '<path d="M12 11v4"/><path d="M14 13h-4"/><path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M18 6v14"/><path d="M6 6v14"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
 			'glove'    => '<path d="M18 11V6a2 2 0 0 0-4 0v0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
 			'tool'     => '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+			'cone'     => '<path d="M16.05 10.966a5 2.5 0 0 1-8.1 0"/><path d="m16.923 14.049 4.48 2.04a1 1 0 0 1 .001 1.831l-8.574 3.9a2 2 0 0 1-1.66 0l-8.574-3.9a1 1 0 0 1 0-1.83l4.484-2.04"/><path d="M16.949 14.14a5 2.5 0 1 1-9.9 0L10.063 3.5a2 2 0 0 1 3.874 0z"/><path d="M9.194 6.57a5 2.5 0 0 0 5.61 0"/>',
 			'box'      => '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
 			'whatsapp' => '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9.2 8.6c.3-.4.8-.4 1.1 0l.8 1.4c.2.3.1.7-.1 1l-.5.5a6 6 0 0 0 2.5 2.5l.5-.5c.3-.3.7-.3 1-.1l1.4.8c.4.3.4.8 0 1.1l-.6.6c-.5.5-1.3.7-2 .4a9 9 0 0 1-4.7-4.7c-.3-.7-.1-1.5.4-2z"/>',
 		);
@@ -1347,7 +1348,7 @@ class TeDotamos_Template_V1 {
 	}
 
 	public static function icon_names() {
-		return 'truck, shield, building, card, credit, percent, headset, user, cart, quote, check, tag, lock, chat, whatsapp, arrow, boot, shirt, hardhat, umbrella, firstaid, glove, tool, box';
+		return 'truck, shield, building, card, credit, percent, headset, user, cart, quote, check, tag, lock, chat, whatsapp, arrow, boot, shirt, hardhat, umbrella, firstaid, glove, tool, cone, box';
 	}
 
 	// ------------------------------------------------------------------ admin
