@@ -4,6 +4,11 @@ Todos los cambios importantes del tema TeDotamos. Formato basado en [Keep a Chan
 
 > ✍️ Antes de publicar, agrega arriba una sección `## [Sin publicar]` con los cambios. `npm run push-v -- patch|minor|major` la renombra a `## [X.Y.Z] - fecha`, y no publica si esa sección no existe.
 
+## [1.8.2] - 2026-12-12
+
+### ⚡ Mejorado
+- 🧩 Campos relacionados en una sola línea dentro de un recuadro con título: los 4 espacios (arriba/abajo, computador/celular) del slider y de los demás banners, el degradado (inicial/final), el ancho del logo (computador/celular), los textos de la casilla de términos, los botones del aviso de cookies, B2C, B2B y el botón de la cotización personalizada. Un campo del esquema puede llevar `row`, `short`, `row_label` y `row_help` para agruparse.
+
 ## [1.8.1] - 2026-12-12
 
 ### ✨ Añadido

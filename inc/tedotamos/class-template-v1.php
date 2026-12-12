@@ -34,8 +34,8 @@ class TeDotamos_Template_V1 {
 				'primary_color' => array( 'type' => 'color', 'label' => 'Color principal', 'default' => '#f57c00' ),
 				'dark_color'    => array( 'type' => 'color', 'label' => 'Color oscuro (barra superior, footer)', 'default' => '#1b1d22' ),
 				'logo'          => array( 'type' => 'image', 'label' => 'Logo del header', 'default' => '', 'help' => 'Vacío = logo TeDotamos del tema (images/logo/tedotamos-td26.webp). Reemplaza al del Customizer mientras V1 esté activa.' ),
-				'logo_width'    => array( 'type' => 'number', 'label' => 'Ancho del logo (px)', 'default' => 230, 'min' => 80, 'max' => 400, 'help' => 'El alto se ajusta solo para no deformarlo.' ),
-				'logo_mobile_width' => array( 'type' => 'number', 'label' => 'Ancho del logo en móvil (px)', 'default' => 160, 'min' => 60, 'max' => 300, 'help' => 'Header de la versión móvil de Martfury. Reemplaza al "logo móvil" del Customizer mientras V1 esté activa.' ),
+				'logo_width'    => array( 'row' => 'logo', 'short' => 'Computador (px)', 'row_label' => 'Ancho del logo', 'type' => 'number', 'label' => 'Ancho del logo (px)', 'default' => 230, 'min' => 80, 'max' => 400, 'help' => 'El alto se ajusta solo para no deformarlo.' ),
+				'logo_mobile_width' => array( 'row' => 'logo', 'short' => 'Celular (px)', 'type' => 'number', 'label' => 'Ancho del logo en móvil (px)', 'default' => 160, 'min' => 60, 'max' => 300, 'help' => 'Header de la versión móvil de Martfury. Reemplaza al "logo móvil" del Customizer mientras V1 esté activa.' ),
 			),
 			'WhatsApp'          => array(
 				'quote_whatsapp' => array( 'type' => 'phone', 'label' => 'Número (con indicativo, solo números)', 'default' => '573212151598', 'help' => 'Lo usan todos los botones de WhatsApp de la portada. Cada botón tiene su propio mensaje, en su sección.' ),
@@ -58,16 +58,16 @@ class TeDotamos_Template_V1 {
 			'Checkout · Términos y condiciones' => array(
 				'terms_enabled'   => array( 'type' => 'checkbox', 'label' => 'Pedir que acepten los términos y condiciones para hacer el pedido', 'default' => 1, 'help' => 'Casilla obligatoria en Finalizar compra, después de los métodos de pago y antes del botón "Realizar el pedido". Sin marcarla no se puede hacer el pedido.' ),
 				'terms_page'      => array( 'type' => 'page', 'label' => 'Página de términos y condiciones', 'default' => 0, 'help' => 'Se abre en otra pestaña desde el enlace de la casilla. Automática = la de WooCommerce (Ajustes → Avanzado) o, si no hay, la página /terminos-y-condiciones/. Tiene prioridad sobre la de WooCommerce mientras V1 esté activa.' ),
-				'terms_label'     => array( 'type' => 'text', 'label' => 'Texto de la casilla', 'default' => 'He leído y acepto los términos y condiciones' ),
-				'terms_link_text' => array( 'type' => 'text', 'label' => 'Texto del enlace', 'default' => 'Ver términos y condiciones', 'help' => 'Vacío = sin enlace.' ),
+				'terms_label'     => array( 'row' => 'termstxt', 'short' => 'Texto de la casilla', 'row_label' => 'Textos de la casilla y el enlace', 'type' => 'text', 'label' => 'Texto de la casilla', 'default' => 'He leído y acepto los términos y condiciones' ),
+				'terms_link_text' => array( 'row' => 'termstxt', 'short' => 'Texto del enlace', 'type' => 'text', 'label' => 'Texto del enlace', 'default' => 'Ver términos y condiciones', 'help' => 'Vacío = sin enlace.' ),
 			),
 			'Aviso de cookies'  => array(
 				'cookies_enabled'     => array( 'type' => 'checkbox', 'label' => 'Mostrar el aviso de cookies a quien no lo ha aceptado', 'default' => 1, 'help' => 'Barra fija abajo en todas las páginas. Al pulsar "Aceptar" no vuelve a salir en ese navegador durante un año. Es informativo: no bloquea los píxeles (Meta, Google Ads) antes de aceptar.' ),
 				'cookies_title'       => array( 'type' => 'text', 'label' => 'Título', 'default' => 'Usamos cookies 🍪', 'help' => 'Vacío = sin título.' ),
 				'cookies_text'        => array( 'type' => 'textarea', 'label' => 'Descripción', 'default' => 'Usamos cookies propias y de terceros para que la tienda funcione, recordar tu carrito, analizar el uso del sitio y mostrarte publicidad relevante. Al continuar navegando o pulsar "Aceptar", aceptas su uso.' ),
-				'cookies_accept_text' => array( 'type' => 'text', 'label' => 'Botón aceptar: texto', 'default' => 'Aceptar' ),
-				'cookies_policy_text' => array( 'type' => 'text', 'label' => 'Botón de la política: texto', 'default' => 'Ver política de cookies', 'help' => 'Vacío = sin botón.' ),
-				'cookies_page'        => array( 'type' => 'page', 'label' => 'Botón de la política: página', 'default' => 0, 'help' => 'Se abre en otra pestaña. Automática = la página /politica-de-cookies/ o, si no existe, la política de privacidad de WordPress (Ajustes → Privacidad).' ),
+				'cookies_accept_text' => array( 'row' => 'ckbtn', 'short' => 'Botón aceptar: texto', 'row_label' => 'Botones del aviso', 'type' => 'text', 'label' => 'Botón aceptar: texto', 'default' => 'Aceptar' ),
+				'cookies_policy_text' => array( 'row' => 'ckbtn', 'short' => 'Botón de la política: texto', 'type' => 'text', 'label' => 'Botón de la política: texto', 'default' => 'Ver política de cookies', 'help' => 'Vacío = sin botón.' ),
+				'cookies_page'        => array( 'row' => 'ckbtn', 'short' => 'Botón de la política: página', 'type' => 'page', 'label' => 'Botón de la política: página', 'default' => 0, 'help' => 'Se abre en otra pestaña. Automática = la página /politica-de-cookies/ o, si no existe, la política de privacidad de WordPress (Ajustes → Privacidad).' ),
 			),
 			'Barra superior'    => array(
 				'topbar_enabled' => array( 'type' => 'checkbox', 'label' => 'Mostrar la barra superior', 'default' => 1 ),
@@ -98,17 +98,17 @@ class TeDotamos_Template_V1 {
 				'home_enabled' => array( 'type' => 'checkbox', 'label' => 'Usar la portada V1 (reemplaza la portada de Elementor mientras V1 esté activa)', 'default' => 1 ),
 			),
 			'Banners'           => array(
-				'banner_color_1'  => array( 'type' => 'color', 'label' => 'Degradado de los banners: color inicial', 'default' => '#111317', 'help' => 'Se aplica a todos los banners: los slides de la portada, el de la página de categorías y los de categorías y marcas. Con imagen de fondo es el color del degradado oscuro que se pone encima para que se lea el texto.' ),
-				'banner_color_2'  => array( 'type' => 'color', 'label' => 'Degradado de los banners: color final', 'default' => '#2d3037' ),
+				'banner_color_1'  => array( 'row' => 'grad', 'short' => 'Color inicial', 'row_label' => 'Degradado de los banners (todos: slides de la portada, página de categorías, categorías y marcas)', 'row_help' => 'Con imagen de fondo, es el color del degradado oscuro que se pone encima para que se lea el texto.', 'type' => 'color', 'label' => 'Degradado de los banners: color inicial', 'default' => '#111317' ),
+				'banner_color_2'  => array( 'row' => 'grad', 'short' => 'Color final', 'type' => 'color', 'label' => 'Degradado de los banners: color final', 'default' => '#2d3037' ),
 				'banner_inherit'  => array( 'type' => 'checkbox', 'label' => 'Si la categoría no tiene imagen de banner, usar la de su categoría padre (y si tampoco, la del padre del padre, y así hasta encontrar una)', 'default' => 1, 'help' => 'Si ninguna tiene imagen, el banner usa el degradado de arriba.' ),
-				'hero_pad_top'    => array( 'type' => 'number', 'label' => 'Slider de la portada: espacio arriba (px, computador)', 'default' => 56, 'min' => 0, 'max' => 300 ),
-				'hero_pad_bottom' => array( 'type' => 'number', 'label' => 'Slider de la portada: espacio abajo (px, computador)', 'default' => 56, 'min' => 0, 'max' => 300 ),
-				'hero_pad_top_m'  => array( 'type' => 'number', 'label' => 'Slider de la portada: espacio arriba (px, celular)', 'default' => 40, 'min' => 0, 'max' => 300 ),
-				'hero_pad_bottom_m' => array( 'type' => 'number', 'label' => 'Slider de la portada: espacio abajo (px, celular)', 'default' => 96, 'help' => 'Deja sitio a los puntos del slider.', 'min' => 0, 'max' => 300 ),
-				'banner_pad_top'  => array( 'type' => 'number', 'label' => 'Demás banners (categorías, marcas, página de categorías): espacio arriba (px, computador)', 'default' => 44, 'min' => 0, 'max' => 300 ),
-				'banner_pad_bottom' => array( 'type' => 'number', 'label' => 'Demás banners: espacio abajo (px, computador)', 'default' => 44, 'min' => 0, 'max' => 300 ),
-				'banner_pad_top_m' => array( 'type' => 'number', 'label' => 'Demás banners: espacio arriba (px, celular)', 'default' => 44, 'min' => 0, 'max' => 300 ),
-				'banner_pad_bottom_m' => array( 'type' => 'number', 'label' => 'Demás banners: espacio abajo (px, celular)', 'default' => 44, 'min' => 0, 'max' => 300 ),
+				'hero_pad_top'    => array( 'row' => 'padhero', 'short' => 'Arriba · computador', 'row_label' => 'Slider de la portada: espacio interior (px)', 'type' => 'number', 'label' => 'Slider de la portada: espacio arriba (px, computador)', 'default' => 56, 'min' => 0, 'max' => 300 ),
+				'hero_pad_bottom' => array( 'row' => 'padhero', 'short' => 'Abajo · computador', 'type' => 'number', 'label' => 'Slider de la portada: espacio abajo (px, computador)', 'default' => 56, 'min' => 0, 'max' => 300 ),
+				'hero_pad_top_m'  => array( 'row' => 'padhero', 'short' => 'Arriba · celular', 'type' => 'number', 'label' => 'Slider de la portada: espacio arriba (px, celular)', 'default' => 40, 'min' => 0, 'max' => 300 ),
+				'hero_pad_bottom_m' => array( 'row' => 'padhero', 'short' => 'Abajo · celular', 'type' => 'number', 'label' => 'Slider de la portada: espacio abajo (px, celular)', 'default' => 96, 'help' => 'Deja sitio a los puntos del slider.', 'min' => 0, 'max' => 300 ),
+				'banner_pad_top'  => array( 'row' => 'padban', 'short' => 'Arriba · computador', 'row_label' => 'Demás banners (categorías, marcas y página de categorías): espacio interior (px)', 'type' => 'number', 'label' => 'Demás banners (categorías, marcas, página de categorías): espacio arriba (px, computador)', 'default' => 44, 'min' => 0, 'max' => 300 ),
+				'banner_pad_bottom' => array( 'row' => 'padban', 'short' => 'Abajo · computador', 'type' => 'number', 'label' => 'Demás banners: espacio abajo (px, computador)', 'default' => 44, 'min' => 0, 'max' => 300 ),
+				'banner_pad_top_m' => array( 'row' => 'padban', 'short' => 'Arriba · celular', 'type' => 'number', 'label' => 'Demás banners: espacio arriba (px, celular)', 'default' => 44, 'min' => 0, 'max' => 300 ),
+				'banner_pad_bottom_m' => array( 'row' => 'padban', 'short' => 'Abajo · celular', 'type' => 'number', 'label' => 'Demás banners: espacio abajo (px, celular)', 'default' => 44, 'min' => 0, 'max' => 300 ),
 			),
 			'Portada · Hero'    => array(
 				'hero_enabled'  => array( 'type' => 'checkbox', 'label' => 'Mostrar', 'default' => 1 ),
@@ -122,10 +122,10 @@ class TeDotamos_Template_V1 {
 				'volume_enabled'   => array( 'type' => 'checkbox', 'label' => 'Mostrar', 'default' => 1 ),
 				'volume_title'     => array( 'type' => 'text', 'label' => 'Título', 'default' => 'Compras por volumen,' ),
 				'volume_highlight' => array( 'type' => 'text', 'label' => 'Título (parte resaltada)', 'default' => 'mayores descuentos' ),
-				'volume_b2c_title' => array( 'type' => 'text', 'label' => 'B2C: título', 'default' => 'B2C – Personas' ),
-				'volume_b2c_text'  => array( 'type' => 'text', 'label' => 'B2C: texto', 'default' => 'Descuentos según cantidad' ),
-				'volume_b2b_title' => array( 'type' => 'text', 'label' => 'B2B: título', 'default' => 'B2B – Empresas' ),
-				'volume_b2b_text'  => array( 'type' => 'text', 'label' => 'B2B: texto', 'default' => 'Desde 30% en adelante' ),
+				'volume_b2c_title' => array( 'row' => 'b2c', 'short' => 'Título', 'row_label' => 'B2C', 'type' => 'text', 'label' => 'B2C: título', 'default' => 'B2C – Personas' ),
+				'volume_b2c_text'  => array( 'row' => 'b2c', 'short' => 'Texto', 'type' => 'text', 'label' => 'B2C: texto', 'default' => 'Descuentos según cantidad' ),
+				'volume_b2b_title' => array( 'row' => 'b2b', 'short' => 'Título', 'row_label' => 'B2B', 'type' => 'text', 'label' => 'B2B: título', 'default' => 'B2B – Empresas' ),
+				'volume_b2b_text'  => array( 'row' => 'b2b', 'short' => 'Texto', 'type' => 'text', 'label' => 'B2B: texto', 'default' => 'Desde 30% en adelante' ),
 				'volume_headers'   => array( 'type' => 'text', 'label' => 'Encabezados de la tabla', 'default' => 'Descuentos por cantidad|Descuento', 'help' => 'Separados por <code>|</code>; las filas deben tener las mismas columnas.' ),
 				'volume_rows'      => array(
 					'type'    => 'lines',
@@ -194,8 +194,8 @@ class TeDotamos_Template_V1 {
 				'cta_enabled'   => array( 'type' => 'checkbox', 'label' => 'Mostrar', 'default' => 1 ),
 				'cta_title'     => array( 'type' => 'text', 'label' => 'Título', 'default' => 'Cotización personalizada' ),
 				'cta_text'      => array( 'type' => 'textarea', 'label' => 'Texto', 'default' => 'Te asesoramos y te damos la mejor solución para tu empresa o negocio.' ),
-				'cta_btn_text'  => array( 'type' => 'text', 'label' => 'Botón: texto', 'default' => 'Cotizar por WhatsApp' ),
-				'cta_btn_url'   => array( 'type' => 'url', 'label' => 'Botón: enlace', 'default' => '', 'help' => 'Vacío = WhatsApp con el mensaje de abajo.' ),
+				'cta_btn_text'  => array( 'row' => 'ctabtn', 'short' => 'Texto', 'row_label' => 'Botón', 'type' => 'text', 'label' => 'Botón: texto', 'default' => 'Cotizar por WhatsApp' ),
+				'cta_btn_url'   => array( 'row' => 'ctabtn', 'short' => 'Enlace', 'type' => 'url', 'label' => 'Botón: enlace', 'default' => '', 'help' => 'Vacío = WhatsApp con el mensaje de abajo.' ),
 				'cta_wa_text'   => array( 'type' => 'textarea', 'label' => 'Botón: mensaje de WhatsApp', 'default' => 'Hola, quiero una cotización personalizada para mi empresa.' ),
 				'cta_features'  => array( 'type' => 'lines', 'label' => 'Características', 'help' => 'Una por línea: <code>icono|texto</code>.', 'default' => "headset|Atención personalizada\nshield|Asesoría técnica\ncart|Precios especiales por volumen" ),
 			),
@@ -1912,8 +1912,22 @@ class TeDotamos_Template_V1 {
 				<summary class="tdt-acc__title"><?php echo esc_html( $section ); ?></summary>
 				<div class="tdt-grid">
 					<?php $first_section = false; ?>
+					<?php $open_row = ''; $row_help = ''; ?>
 					<?php foreach ( $fields as $key => $f ) : ?>
 						<?php
+						$row = isset( $f['row'] ) ? $f['row'] : '';
+						if ( '' !== $open_row && $row !== $open_row ) {
+							echo '</div>' . ( $row_help ? '<p class="description">' . esc_html( $row_help ) . '</p>' : '' ) . '</div>';
+							$open_row = '';
+						}
+						if ( '' !== $row && '' === $open_row ) {
+							echo '<div class="tdt-row"><div class="tdt-row__title">' . esc_html( isset( $f['row_label'] ) ? $f['row_label'] : $f['label'] ) . '</div><div class="tdt-row__fields">';
+							$open_row = $row;
+							$row_help = isset( $f['row_help'] ) ? $f['row_help'] : '';
+						}
+						if ( '' !== $row && isset( $f['short'] ) ) {
+							$f['label'] = $f['short'];
+						}
 						$id    = 'tdt-v1-' . $key;
 						$value = self::get( $key );
 						$field = $name . '[' . $key . ']';
@@ -1986,6 +2000,11 @@ class TeDotamos_Template_V1 {
 							</div>
 						</div>
 					<?php endforeach; ?>
+					<?php
+					if ( '' !== $open_row ) {
+						echo '</div>' . ( $row_help ? '<p class="description">' . esc_html( $row_help ) . '</p>' : '' ) . '</div>';
+					}
+					?>
 				</div>
 				</details>
 			<?php endforeach; ?>
@@ -2260,6 +2279,11 @@ class TeDotamos_Template_V1 {
 			.tdt-acc[open] > .tdt-acc__title { border-bottom: 1px solid #dcdcde; background: #f6f7f7; }
 			.tdt-acc__title:hover { color: #2271b1; }
 			.tdt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px 28px; padding: 18px 16px 20px; }
+			.tdt-row { grid-column: 1 / -1; padding: 12px 14px 14px; border: 1px solid #dcdcde; border-radius: 6px; background: #fafafa; }
+			.tdt-row__title { margin: 0 0 10px; font-weight: 600; }
+			.tdt-row__fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 20px; }
+			.tdt-row .tdt-f__label { font-weight: 400; color: #50575e; }
+			.tdt-row > .description { margin: 10px 0 0; }
 			.tdt-f { min-width: 0; }
 			.tdt-f__label { display: block; margin: 0 0 6px; font-weight: 600; line-height: 1.4; }
 			.tdt-f--checkbox { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 2px 8px; }
