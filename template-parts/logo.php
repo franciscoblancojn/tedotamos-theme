@@ -45,6 +45,7 @@ if ( intval( martfury_get_option( 'sticky_header' ) ) && intval( martfury_get_op
 $custom_title_tag = get_post_meta( get_the_ID(), 'site_title_tag_homepage', true );
 $custom_title_tag = empty( $custom_title_tag ) ? 'h1' : $custom_title_tag;
 $title_tag        = martfury_is_homepage() ? $custom_title_tag : 'p';
+$title_tag        = apply_filters( 'tedotamos_site_title_tag', $title_tag ); // TeDotamos: un solo H1 en la portada V1
 
 printf(
 	'<%1$s class="site-title"><a href="%2$s" rel="home">%3$s</a></%1$s>',

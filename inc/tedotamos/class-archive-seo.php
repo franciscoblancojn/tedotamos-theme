@@ -55,6 +55,12 @@ class TeDotamos_Archive_SEO {
 	 * descripción otra vez sin H1).
 	 */
 	public static function render_header() {
+		if ( function_exists( 'is_shop' ) && is_shop() && ! is_search() && absint( get_query_var( 'paged' ) ) < 2 ) {
+			$h1 = (string) apply_filters( 'tedotamos_shop_h1', 'Tienda: dotación, calzado de seguridad y EPP para empresas' );
+			echo '<div class="term-description tdt-term-header"><h1 class="tdt-term-header__title">' . esc_html( $h1 ) . '</h1></div>';
+
+			return;
+		}
 		$term = self::term();
 		if ( ! $term || self::has_h1( $term ) ) {
 			return;

@@ -15,7 +15,8 @@ $classes = apply_filters('martfury_page_header_container_class', $classes);
     </div>
 	<?php
     if ( in_array( 'title', $page_header ) ) {
-		the_title( '<h1 class="entry-title">', '</h1>' );
+		$title_tag = tag_escape( apply_filters( 'tedotamos_page_title_tag', 'h1' ) ); // TeDotamos: sin H1 doble en páginas con banner
+		the_title( '<' . $title_tag . ' class="entry-title">', '</' . $title_tag . '>' );
 	}
 	?>
 </div>

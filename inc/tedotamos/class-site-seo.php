@@ -1,0 +1,284 @@
+<?php
+/**
+ * TeDotamos: SEO general del sitio (complementa a Rank Math, que sigue siendo el plugin de SEO).
+ *
+ * - Inicio y tienda: título y meta description propios si la página no tiene unos puestos a mano en Rank Math.
+ * - Inicio: un solo H1 (el del banner de V1; el logo pasa a <p>). Página de categorías de V1: idem (el título de la
+ *   página deja de ser H1 porque el banner ya lo tiene).
+ * - Título roto «… - <sitio><texto>»: se quita lo que queda pegado después del nombre del sitio.
+ * - Schema de la portada: sin `Article` ni `Person` (la portada no es un artículo); la organización se llama como la
+ *   marca (`name` = nombre del sitio) y conserva la razón social en `legalName`.
+ * - Categorías de ofertas (slug en NOINDEX_CAT_SLUGS y sus hijas): `noindex, follow` y fuera del sitemap.
+ * - Carrito, finalizar compra y mi cuenta fuera del sitemap.
+ * - /llms.txt propio (reemplaza al de Rank Math): quiénes somos, categorías y marcas con su descripción y páginas
+ *   de información. Filtro `tedotamos_llms_txt` (false = dejar el de Rank Math).
+ *
+ * @package TeDotamos
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+class TeDotamos_Site_SEO {
+
+	/** Categorías de producto (y sus hijas) que no se indexan: promociones, no temas. */
+	const NOINDEX_CAT_SLUGS = array( 'ofertas', 'oferta-10', 'oferta-5' );
+
+	const LLMS_CACHE = 'tedotamos_llms_txt';
+
+	public static function init() {
+		add_filter( 'rank_math/frontend/title', array( __CLASS__, 'title' ), 20 );
+		add_filter( 'rank_math/frontend/description', array( __CLASS__, 'description' ), 20 );
+		add_filter( 'rank_math/frontend/robots', array( __CLASS__, 'robots' ), 20 );
+		add_filter( 'rank_math/sitemap/entry', array( __CLASS__, 'sitemap_entry' ), 20, 3 );
+		add_filter( 'rank_math/json_ld', array( __CLASS__, 'json_ld' ), 99 );
+		add_filter( 'tedotamos_site_title_tag', array( __CLASS__, 'site_title_tag' ) );
+		add_filter( 'tedotamos_page_title_tag', array( __CLASS__, 'page_title_tag' ) );
+		add_action( 'init', array( __CLASS__, 'serve_llms_txt' ), 1 );
+		foreach ( array( 'edited_term', 'created_term', 'delete_term', 'save_post_page' ) as $hook ) {
+			add_action( $hook, array( __CLASS__, 'clear_llms_cache' ) );
+		}
+	}
+
+	// ------------------------------------------------------------------ títulos y descripciones
+
+	private static function site() {
+		return html_entity_decode( get_bloginfo( 'name' ), ENT_QUOTES, 'UTF-8' );
+	}
+
+	/** Valor propio de Rank Math para una página (post meta), vacío si no hay. */
+	private static function custom( $post_id, $key ) {
+		return $post_id ? trim( (string) get_post_meta( $post_id, $key, true ) ) : '';
+	}
+
+	private static function shop_id() {
+		return function_exists( 'wc_get_page_id' ) ? (int) wc_get_page_id( 'shop' ) : 0;
+	}
+
+	public static function title( $title ) {
+		if ( is_front_page() && '' === self::custom( (int) get_option( 'page_on_front' ), 'rank_math_title' ) ) {
+			$title = 'Dotación, Calzado de Seguridad y EPP para Empresas | ' . self::site();
+		} elseif ( function_exists( 'is_shop' ) && is_shop() && '' === self::custom( self::shop_id(), 'rank_math_title' ) ) {
+			$title = 'Tienda: Dotación, Calzado de Seguridad y EPP | ' . self::site();
+		}
+
+		return self::fix_glued_site_name( (string) $title );
+	}
+
+	/** «Seguridad Industrial - TeDotamos.comSeguridad Industrial» → «Seguridad Industrial - TeDotamos.com». */
+	public static function fix_glued_site_name( $title ) {
+		$site = self::site();
+		if ( '' === $site ) {
+			return $title;
+		}
+
+		return (string) preg_replace( '/(' . preg_quote( $site, '/' ) . ')(?=\p{L}).*$/iu', '$1', $title );
+	}
+
+	public static function description( $description ) {
+		if ( is_front_page() && '' === self::custom( (int) get_option( 'page_on_front' ), 'rank_math_description' ) ) {
+			return 'Dotación, calzado de seguridad, EPP, impermeables y botiquines para empresas en Colombia: marcas como 3M, Croydon e Insafe, precio de fábrica y despacho nacional.';
+		}
+		if ( function_exists( 'is_shop' ) && is_shop() && '' === self::custom( self::shop_id(), 'rank_math_description' ) ) {
+			$count = (int) wp_count_posts( 'product' )->publish;
+
+			return sprintf( '%d productos para empresas: dotación y vestuario, calzado de seguridad, EPP, ropa impermeable y equipos de emergencia, con precio de fábrica y despacho a todo Colombia.', $count );
+		}
+
+		return $description;
+	}
+
+	// ------------------------------------------------------------------ noindex y sitemap
+
+	/** ¿El término es una categoría de ofertas (o hija de una)? */
+	public static function is_noindex_term( $term ) {
+		if ( ! $term instanceof WP_Term || 'product_cat' !== $term->taxonomy ) {
+			return false;
+		}
+		$slugs = (array) apply_filters( 'tedotamos_noindex_cat_slugs', self::NOINDEX_CAT_SLUGS );
+		if ( in_array( $term->slug, $slugs, true ) ) {
+			return true;
+		}
+		foreach ( get_ancestors( $term->term_id, 'product_cat', 'taxonomy' ) as $id ) {
+			$parent = get_term( $id, 'product_cat' );
+			if ( $parent instanceof WP_Term && in_array( $parent->slug, $slugs, true ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	public static function robots( $robots ) {
+		if ( is_tax( 'product_cat' ) && self::is_noindex_term( get_queried_object() ) ) {
+			$robots          = (array) $robots;
+			$robots['index'] = 'noindex';
+			$robots['follow'] = 'follow';
+		}
+
+		return $robots;
+	}
+
+	/** IDs de carrito, finalizar compra y mi cuenta. */
+	private static function private_page_ids() {
+		if ( ! function_exists( 'wc_get_page_id' ) ) {
+			return array();
+		}
+
+		return array_filter( array_map( 'intval', array( wc_get_page_id( 'cart' ), wc_get_page_id( 'checkout' ), wc_get_page_id( 'myaccount' ) ) ) );
+	}
+
+	public static function sitemap_entry( $url, $type = '', $object = null ) {
+		if ( 'term' === $type && self::is_noindex_term( $object ) ) {
+			return false;
+		}
+		if ( 'post' === $type && $object instanceof WP_Post && in_array( (int) $object->ID, self::private_page_ids(), true ) ) {
+			return false;
+		}
+
+		return $url;
+	}
+
+	// ------------------------------------------------------------------ H1 únicos
+
+	public static function site_title_tag( $tag ) {
+		return ( class_exists( 'TeDotamos_Template_V1' ) && TeDotamos_Template_V1::is_v1_front_page() ) ? 'p' : $tag;
+	}
+
+	public static function page_title_tag( $tag ) {
+		if ( class_exists( 'TeDotamos_Template_V1' ) && is_page() && TeDotamos_Template_V1::CATEGORIES_TEMPLATE === get_page_template_slug() ) {
+			return 'p';
+		}
+
+		return $tag;
+	}
+
+	// ------------------------------------------------------------------ schema
+
+	public static function json_ld( $data ) {
+		if ( ! is_array( $data ) ) {
+			return $data;
+		}
+		foreach ( $data as $key => $entity ) {
+			if ( ! is_array( $entity ) ) {
+				continue;
+			}
+			$types = (array) ( $entity['@type'] ?? array() );
+			if ( is_front_page() && array_intersect( $types, array( 'Article', 'BlogPosting', 'NewsArticle', 'Person' ) ) ) {
+				unset( $data[ $key ] );
+				continue;
+			}
+			if ( isset( $entity['@id'] ) && '#organization' === substr( (string) $entity['@id'], -13 ) && ! empty( $entity['legalName'] ) ) {
+				$data[ $key ]['name'] = self::site();
+			}
+		}
+
+		return $data;
+	}
+
+	// ------------------------------------------------------------------ llms.txt
+
+	public static function serve_llms_txt() {
+		$path = wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '', PHP_URL_PATH ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$home = untrailingslashit( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ) );
+		if ( $home . '/llms.txt' !== $path || ! apply_filters( 'tedotamos_llms_txt', true ) ) {
+			return;
+		}
+		$body = get_transient( self::LLMS_CACHE );
+		if ( false === $body ) {
+			$body = self::llms_txt();
+			set_transient( self::LLMS_CACHE, $body, 6 * HOUR_IN_SECONDS );
+		}
+		status_header( 200 );
+		header( 'Content-Type: text/plain; charset=utf-8' );
+		header( 'X-Robots-Tag: noindex' );
+		echo $body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- texto plano
+		exit;
+	}
+
+	public static function clear_llms_cache() {
+		delete_transient( self::LLMS_CACHE );
+	}
+
+	private static function plain( $html, $max = 220 ) {
+		$text = trim( preg_replace( '/\s+/u', ' ', html_entity_decode( wp_strip_all_tags( (string) $html ), ENT_QUOTES, 'UTF-8' ) ) );
+		if ( function_exists( 'mb_strlen' ) && mb_strlen( $text ) > $max ) {
+			$text = rtrim( mb_substr( $text, 0, $max - 1 ) ) . '…';
+		}
+
+		return $text;
+	}
+
+	private static function line( $name, $url, $text = '' ) {
+		if ( ! is_string( $url ) || '' === $url ) {
+			return ''; // get_term_link() puede devolver WP_Error
+		}
+		$name = self::plain( $name, 120 );
+
+		return '- [' . $name . '](' . $url . ')' . ( '' !== $text ? ': ' . $text : '' ) . "\n";
+	}
+
+	/** Contenido de /llms.txt (Markdown, formato llmstxt.org). */
+	public static function llms_txt() {
+		$site  = self::site();
+		$out   = '# ' . $site . "\n\n";
+		$tag   = self::plain( get_bloginfo( 'description' ), 300 );
+		$out  .= '> ' . ( '' !== $tag ? $tag . ' ' : '' ) . 'Tienda en línea para empresas en Colombia: dotación y vestuario de trabajo, calzado de seguridad, elementos de protección personal (EPP), ropa impermeable, señalización y equipos de emergencia, con despacho a todo el país.' . "\n\n";
+		$count = (int) wp_count_posts( 'product' )->publish;
+		$out  .= sprintf( "Catálogo: %d productos. Tienda: %s\n\n", $count, function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/' ) );
+
+		// Categorías principales con sus subcategorías.
+		$top = get_terms( array( 'taxonomy' => 'product_cat', 'parent' => 0, 'hide_empty' => true ) );
+		$lines = '';
+		foreach ( is_wp_error( $top ) ? array() : $top as $cat ) {
+			if ( self::is_noindex_term( $cat ) || in_array( $cat->slug, array( 'uncategorized', 'sin-categorizar' ), true ) ) {
+				continue;
+			}
+			$lines   .= self::line( $cat->name, get_term_link( $cat ), self::plain( $cat->description ) );
+			$children = get_terms( array( 'taxonomy' => 'product_cat', 'parent' => $cat->term_id, 'hide_empty' => true ) );
+			foreach ( is_wp_error( $children ) ? array() : $children as $child ) {
+				$lines .= '  ' . self::line( $child->name, get_term_link( $child ), self::plain( $child->description, 160 ) );
+			}
+		}
+		if ( '' !== $lines ) {
+			$out .= "## Categorías\n\n" . $lines . "\n";
+		}
+
+		// Marcas con productos y descripción.
+		if ( taxonomy_exists( 'product_brand' ) ) {
+			$brands = get_terms( array( 'taxonomy' => 'product_brand', 'hide_empty' => true ) );
+			$lines  = '';
+			if ( ! is_wp_error( $brands ) ) {
+				foreach ( $brands as $brand ) {
+					$desc = self::plain( $brand->description );
+					if ( '' !== $desc ) {
+						$lines .= self::line( $brand->name, get_term_link( $brand ), $desc );
+					}
+				}
+			}
+			if ( '' !== $lines ) {
+				$out .= "## Marcas\n\n" . $lines . "\n";
+			}
+		}
+
+		// Páginas de información: publicadas, indexables, sin carrito / finalizar compra / mi cuenta ni portada.
+		$skip  = array_merge( self::private_page_ids(), array( (int) get_option( 'page_on_front' ), self::shop_id() ) );
+		$pages = get_posts( array( 'post_type' => 'page', 'post_status' => 'publish', 'numberposts' => 50, 'orderby' => 'title', 'order' => 'ASC' ) );
+		$lines = '';
+		foreach ( $pages as $page ) {
+			$robots = (array) get_post_meta( $page->ID, 'rank_math_robots', true );
+			if ( in_array( (int) $page->ID, $skip, true ) || in_array( 'noindex', $robots, true ) ) {
+				continue;
+			}
+			$lines .= self::line( get_the_title( $page ), get_permalink( $page ) );
+		}
+		if ( '' !== $lines ) {
+			$out .= "## Información\n\n" . $lines . "\n";
+		}
+
+		$out .= "## Opcional\n\n" . self::line( 'Mapa del sitio', home_url( '/sitemap_index.xml' ) );
+
+		return (string) apply_filters( 'tedotamos_llms_txt_content', $out );
+	}
+}

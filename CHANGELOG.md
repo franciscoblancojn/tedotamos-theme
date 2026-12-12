@@ -4,6 +4,17 @@ Todos los cambios importantes del tema TeDotamos. Formato basado en [Keep a Chan
 
 > ✍️ Antes de publicar, agrega arriba una sección `## [Sin publicar]` con los cambios. `npm run push-v -- patch|minor|major` la renombra a `## [X.Y.Z] - fecha`, y no publica si esa sección no existe.
 
+## [1.5.25] - 2026-12-12
+
+### ⚡ Mejorado
+- 🔎 **SEO general** (`inc/tedotamos/class-site-seo.php`), sin tocar productos:
+  - **Inicio y tienda:** título y meta description propios cuando la página no tiene unos en Rank Math. La tienda tiene H1 («Tienda: dotación, calzado de seguridad y EPP para empresas»).
+  - **Un solo H1** en la portada V1 (el logo pasa a `<p>`; filtro `tedotamos_site_title_tag` en `template-parts/logo.php`) y en la página de categorías (el título de la página deja de ser H1; filtro `tedotamos_page_title_tag` en `template-parts/page-headers/page.php`).
+  - **Títulos rotos** como «Seguridad Industrial - TeDotamos.comSeguridad Industrial»: se corta lo que queda pegado al nombre del sitio.
+  - **Schema de la portada** sin `Article` ni `Person`; la organización se llama como la marca y conserva la razón social en `legalName`.
+  - **Ofertas, 10 % y 5 %** (y sus hijas): `noindex, follow` y fuera del sitemap. Carrito, finalizar compra y mi cuenta, fuera del sitemap.
+  - **`/llms.txt` propio** (reemplaza al de Rank Math): quiénes somos, categorías y marcas con su descripción y páginas de información, sin carrito ni cuentas. Caché de 6 h que se borra al editar categorías, marcas o páginas.
+
 ## [1.5.24] - 2026-12-11
 
 ### ⚡ Mejorado
