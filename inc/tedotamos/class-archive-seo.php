@@ -8,7 +8,10 @@
  * REST pasa por kses y pierde el HTML (H1, div, estilos). Aquí, solo cuando falta:
  *
  * - H1 con el nombre del término, en una caja junto a la descripción (si la descripción ya trae un <h1>, no se toca).
- * - Título SEO (Rank Math) «<término> | Precio de fábrica en Colombia | <sitio>» si el término no tiene uno propio.
+ * - Título SEO (Rank Math) «<término> | Precio de fábrica en Colombia | <sitio>» si el término no tiene uno propio
+ *   que incluya el nombre del sitio. Los títulos escritos a mano antes de 2026-12 (sin el nombre de la tienda, con
+ *   «2026», productos que ya no hay o slugs) se ignoran; para fijar uno propio basta con incluir el nombre del sitio
+ *   (o usar el filtro `tedotamos_archive_keep_seo_title`).
  * - Meta description (Rank Math) a partir del nombre y la cantidad de productos si no hay descripción ni una propia.
  *
  * Filtros: `tedotamos_archive_h1`, `tedotamos_archive_seo_title`, `tedotamos_archive_seo_description`.
@@ -66,12 +69,21 @@ class TeDotamos_Archive_SEO {
 		// Categorías y marcas: el encabezado es el banner de ancho completo (render_banner()).
 	}
 
-	/** Primera imagen de «Banners» de la categoría (term meta de Martfury `mf_cat_banners_id`), o ''. */
+	/**
+	 * Primera imagen de «Banners» de la categoría (term meta de Martfury `mf_cat_banners_id`), o ''. Si no tiene y
+	 * está marcada la opción «banner_inherit» de Plantilla V1 → Banners, sube por padre, abuelo… hasta encontrar una.
+	 */
 	private static function banner_image( WP_Term $term ) {
-		foreach ( array_filter( explode( ',', (string) get_term_meta( $term->term_id, 'mf_cat_banners_id', true ) ) ) as $id ) {
-			$url = wp_get_attachment_image_url( absint( $id ), 'full' );
-			if ( $url ) {
-				return $url;
+		$ids = array( $term->term_id );
+		if ( TeDotamos_Template_V1::get( 'banner_inherit' ) && is_taxonomy_hierarchical( $term->taxonomy ) ) {
+			$ids = array_merge( $ids, get_ancestors( $term->term_id, $term->taxonomy, 'taxonomy' ) ); // del más cercano al más lejano
+		}
+		foreach ( $ids as $term_id ) {
+			foreach ( array_filter( explode( ',', (string) get_term_meta( $term_id, 'mf_cat_banners_id', true ) ) ) as $id ) {
+				$url = wp_get_attachment_image_url( absint( $id ), 'full' );
+				if ( $url ) {
+					return $url;
+				}
 			}
 		}
 
@@ -161,9 +173,20 @@ class TeDotamos_Archive_SEO {
 		return '' !== trim( (string) get_term_meta( $term->term_id, $key, true ) );
 	}
 
+	/**
+	 * ¿Se respeta el título SEO propio del término? Solo si existe y lleva el nombre del sitio (sin «.com»).
+	 */
+	public static function keep_custom_title( WP_Term $term ) {
+		$custom = trim( (string) get_term_meta( $term->term_id, 'rank_math_title', true ) );
+		$site   = preg_replace( '/\.[a-z]{2,}$/i', '', html_entity_decode( get_bloginfo( 'name' ), ENT_QUOTES, 'UTF-8' ) );
+		$keep   = '' !== $custom && '' !== $site && false !== mb_stripos( $custom, $site );
+
+		return (bool) apply_filters( 'tedotamos_archive_keep_seo_title', $keep, $term, $custom );
+	}
+
 	public static function seo_title( $title ) {
 		$term = self::term();
-		if ( ! $term || self::has_custom( $term, 'rank_math_title' ) ) {
+		if ( ! $term || self::keep_custom_title( $term ) ) {
 			return $title;
 		}
 		$name = html_entity_decode( $term->name, ENT_QUOTES, 'UTF-8' );

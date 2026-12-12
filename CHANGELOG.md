@@ -4,6 +4,12 @@ Todos los cambios importantes del tema TeDotamos. Formato basado en [Keep a Chan
 
 > ✍️ Antes de publicar, agrega arriba una sección `## [Sin publicar]` con los cambios. `npm run push-v -- patch|minor|major` la renombra a `## [X.Y.Z] - fecha`, y no publica si esa sección no existe.
 
+## [1.8.0] - 2026-12-12
+
+### ⚡ Mejorado
+- 🔎 **H1 de la portada fijo para SEO** (Plantilla V1 → Portada · Hero → «Título principal (H1) para SEO», por defecto «Todo para dotar y equipar tu empresa»): un H1 oculto (`.screen-reader-text`) que no depende del orden de los slides; todos los títulos de los slides pasan a H2. Vacío = como antes (el título del primer slide es el H1).
+- 🔎 **Títulos SEO de categorías y marcas** (`class-archive-seo.php`): el título automático «<término> | Precio de fábrica en Colombia | <sitio>» reemplaza a los títulos de Rank Math escritos a mano que no llevan el nombre de la tienda (32 categorías tenían títulos con «2026», productos que no hay o un slug). Para fijar uno propio basta con incluir el nombre del sitio; filtro `tedotamos_archive_keep_seo_title`.
+
 ## [1.7.0] - 2026-12-12
 
 ### ✨ Añadido

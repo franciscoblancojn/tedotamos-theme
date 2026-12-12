@@ -97,9 +97,23 @@ class TeDotamos_Template_V1 {
 			'Portada'           => array(
 				'home_enabled' => array( 'type' => 'checkbox', 'label' => 'Usar la portada V1 (reemplaza la portada de Elementor mientras V1 esté activa)', 'default' => 1 ),
 			),
+			'Banners'           => array(
+				'banner_color_1'  => array( 'type' => 'color', 'label' => 'Degradado de los banners: color inicial', 'default' => '#111317', 'help' => 'Se aplica a todos los banners: los slides de la portada, el de la página de categorías y los de categorías y marcas. Con imagen de fondo es el color del degradado oscuro que se pone encima para que se lea el texto.' ),
+				'banner_color_2'  => array( 'type' => 'color', 'label' => 'Degradado de los banners: color final', 'default' => '#2d3037' ),
+				'banner_inherit'  => array( 'type' => 'checkbox', 'label' => 'Si la categoría no tiene imagen de banner, usar la de su categoría padre (y si tampoco, la del padre del padre, y así hasta encontrar una)', 'default' => 1, 'help' => 'Si ninguna tiene imagen, el banner usa el degradado de arriba.' ),
+				'hero_pad_top'    => array( 'type' => 'number', 'label' => 'Slider de la portada: espacio arriba (px, computador)', 'default' => 56, 'min' => 0, 'max' => 300 ),
+				'hero_pad_bottom' => array( 'type' => 'number', 'label' => 'Slider de la portada: espacio abajo (px, computador)', 'default' => 56, 'min' => 0, 'max' => 300 ),
+				'hero_pad_top_m'  => array( 'type' => 'number', 'label' => 'Slider de la portada: espacio arriba (px, celular)', 'default' => 40, 'min' => 0, 'max' => 300 ),
+				'hero_pad_bottom_m' => array( 'type' => 'number', 'label' => 'Slider de la portada: espacio abajo (px, celular)', 'default' => 96, 'help' => 'Deja sitio a los puntos del slider.', 'min' => 0, 'max' => 300 ),
+				'banner_pad_top'  => array( 'type' => 'number', 'label' => 'Demás banners (categorías, marcas, página de categorías): espacio arriba (px, computador)', 'default' => 44, 'min' => 0, 'max' => 300 ),
+				'banner_pad_bottom' => array( 'type' => 'number', 'label' => 'Demás banners: espacio abajo (px, computador)', 'default' => 44, 'min' => 0, 'max' => 300 ),
+				'banner_pad_top_m' => array( 'type' => 'number', 'label' => 'Demás banners: espacio arriba (px, celular)', 'default' => 44, 'min' => 0, 'max' => 300 ),
+				'banner_pad_bottom_m' => array( 'type' => 'number', 'label' => 'Demás banners: espacio abajo (px, celular)', 'default' => 44, 'min' => 0, 'max' => 300 ),
+			),
 			'Portada · Hero'    => array(
 				'hero_enabled'  => array( 'type' => 'checkbox', 'label' => 'Mostrar', 'default' => 1 ),
-				'hero_items'    => array( 'type' => 'hero_items', 'label' => 'Slides', 'default' => self::default_hero_items(), 'help' => 'Cada slide tiene su imagen de fondo, su texto y sus botones. Arrastra o usa ↑ ↓ para cambiar el orden; el título del primero es el H1 de la portada. Imagen recomendada: 1920×800 px, con lo importante del lado contrario al texto. Enlaces: una URL, <code>whatsapp</code> (mensaje de abajo), <code>{tienda}</code>, <code>{ofertas}</code> o <code>{marcas}</code>.' ),
+				'hero_seo_title' => array( 'type' => 'text', 'label' => 'Título principal (H1) para SEO', 'default' => 'Todo para dotar y equipar tu empresa', 'help' => 'No se ve en la página: es el H1 que leen Google y los lectores de pantalla, así no depende del slide que vaya primero. Los títulos de los slides pasan a H2. Vacío = el título del primer slide es el H1.' ),
+				'hero_items'    => array( 'type' => 'hero_items', 'label' => 'Slides', 'default' => self::default_hero_items(), 'help' => 'Cada slide tiene su imagen de fondo, su texto y sus botones. Arrastra o usa ↑ ↓ para cambiar el orden; si el «Título principal (H1) para SEO» está vacío, el título del primero es el H1 de la portada. Imagen recomendada: 1920×800 px, con lo importante del lado contrario al texto. Enlaces: una URL, <code>whatsapp</code> (mensaje de abajo), <code>{tienda}</code>, <code>{ofertas}</code> o <code>{marcas}</code>.' ),
 				'hero_interval' => array( 'type' => 'number', 'label' => 'Segundos por slide', 'default' => 6, 'min' => 3, 'max' => 20 ),
 				'hero_wa_text'  => array( 'type' => 'textarea', 'label' => 'Mensaje de WhatsApp de los botones con enlace «whatsapp»', 'default' => 'Hola, quiero comprar para mi empresa. ¿Me pueden asesorar con una cotización?' ),
 				'hero_image'    => array( 'type' => 'image', 'label' => 'Imagen de fondo (página de categorías)', 'default' => '', 'help' => 'Fondo del encabezado de la página de categorías. La portada usa los slides de arriba.' ),
@@ -467,9 +481,19 @@ class TeDotamos_Template_V1 {
 		wp_add_inline_style(
 			'tedotamos-v1',
 			sprintf(
-				'body.tdt-tpl-v1{--tdt-primary:%1$s;--tdt-dark:%2$s;--mf-primary-color:%1$s;--mf-background-primary-color:%1$s;--mf-border-primary-color:%1$s;}',
+				'body.tdt-tpl-v1{--tdt-primary:%1$s;--tdt-dark:%2$s;--mf-primary-color:%1$s;--mf-background-primary-color:%1$s;--mf-border-primary-color:%1$s;--tdt-banner-a:%3$s;--tdt-banner-b:%4$s;--tdt-hero-pt:%5$dpx;--tdt-hero-pb:%6$dpx;--tdt-hero-pt-m:%7$dpx;--tdt-hero-pb-m:%8$dpx;--tdt-banner-pt:%9$dpx;--tdt-banner-pb:%10$dpx;--tdt-banner-pt-m:%11$dpx;--tdt-banner-pb-m:%12$dpx;}',
 				self::get( 'primary_color' ),
-				self::get( 'dark_color' )
+				self::get( 'dark_color' ),
+				self::get( 'banner_color_1' ),
+				self::get( 'banner_color_2' ),
+				self::get( 'hero_pad_top' ),
+				self::get( 'hero_pad_bottom' ),
+				self::get( 'hero_pad_top_m' ),
+				self::get( 'hero_pad_bottom_m' ),
+				self::get( 'banner_pad_top' ),
+				self::get( 'banner_pad_bottom' ),
+				self::get( 'banner_pad_top_m' ),
+				self::get( 'banner_pad_bottom_m' )
 			)
 		);
 	}
@@ -736,8 +760,8 @@ class TeDotamos_Template_V1 {
 
 	/**
 	 * Hero de la portada: fondos apilados (.tdt-hero__slides), textos apilados (.tdt-hero__panels) y puntos.
-	 * js/v1-hero.js alterna los dos a la vez; sin JS queda el primero. El título del primer slide es el H1; el de
-	 * los demás, H2. La primera imagen carga con prioridad y sin lazy load (es lo primero que se ve).
+	 * js/v1-hero.js alterna los dos a la vez; sin JS queda el primero. H1: el «Título principal (H1) para SEO»
+	 * (oculto, .screen-reader-text) y todos los slides en H2; si está vacío, el título del primer slide. La primera imagen carga con prioridad y sin lazy load (es lo primero que se ve).
 	 */
 	public static function render_hero_home() {
 		$items = self::hero_items();
@@ -745,7 +769,11 @@ class TeDotamos_Template_V1 {
 			return;
 		}
 		$count = count( $items );
+		$seo_h1 = trim( (string) self::get( 'hero_seo_title' ) );
 		echo '<section class="tdt-hero tdt-hero--home tdt-hero--slides"' . ( $count > 1 ? ' aria-roledescription="carrusel"' : '' ) . '>';
+		if ( '' !== $seo_h1 ) {
+			echo '<h1 class="screen-reader-text">' . esc_html( $seo_h1 ) . '</h1>';
+		}
 		echo '<div class="tdt-hero__slides" data-interval="' . (int) self::get( 'hero_interval' ) . '">';
 		foreach ( $items as $i => $item ) {
 			printf(
@@ -761,7 +789,7 @@ class TeDotamos_Template_V1 {
 		}
 		echo '</div><div class="tdt-hero__panels">';
 		foreach ( $items as $i => $item ) {
-			$tag = 0 === $i ? 'h1' : 'h2';
+			$tag = 0 === $i && '' === $seo_h1 ? 'h1' : 'h2';
 			printf( '<div class="tdt-container tdt-hero__inner tdt-hero__panel tdt-hero__panel--%s%s"%s>', esc_attr( $item['align'] ), 0 === $i ? ' is-active' : '', 0 === $i ? '' : ' aria-hidden="true" inert' );
 			echo '<div class="tdt-hero__content">';
 			if ( '' !== $item['kicker'] ) {
