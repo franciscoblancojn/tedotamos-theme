@@ -102,9 +102,11 @@ class TeDotamos_Template_V1 {
 						'name_desc' => 'Nombre Z → A',
 						'count'     => 'Más productos primero',
 						'newest'    => 'Más nuevas primero',
+						'custom'    => 'Personalizado (lo defines abajo arrastrando)',
 					),
 					'help'    => 'Desplegable del header, menú del celular, página de categorías y portada (si no eliges categorías a mano). Con la primera opción se ordenan arrastrando en Productos → Categorías.',
 				),
+				'cats_custom'    => array( 'type' => 'catsort', 'label' => 'Orden personalizado de las categorías principales', 'default' => array(), 'help' => 'Se usa cuando el orden de arriba es «Personalizado». Arrastra para ordenar; las categorías nuevas que no estén en la lista salen al final.' ),
 				'mcats_title'    => array( 'type' => 'text', 'label' => 'Título del panel', 'default' => 'Categorías', 'help' => 'Enlaza a la página de categorías.' ),
 				'mcats_children' => array( 'type' => 'checkbox', 'label' => 'Mostrar las subcategorías (se despliegan al tocar la categoría)', 'default' => 1 ),
 			),
@@ -305,6 +307,9 @@ class TeDotamos_Template_V1 {
 					break;
 				case 'hero_items':
 					$clean[ $key ] = self::sanitize_hero_items( $value );
+					break;
+				case 'catsort':
+					$clean[ $key ] = array_values( array_unique( array_filter( array_map( 'sanitize_title', (array) $value ) ) ) );
 					break;
 				case 'gallery':
 					$clean[ $key ] = array_values( array_filter( array_map( 'esc_url_raw', array_map( 'trim', (array) $value ) ) ) );
@@ -1067,6 +1072,31 @@ class TeDotamos_Template_V1 {
 		return 'https://wa.me/' . $phone . ( $text ? '?text=' . rawurlencode( $text ) : '' );
 	}
 
+	/** Ordena por la lista guardada en «cats_custom» si el orden es «Personalizado»; las que no están, al final en su orden. */
+	public static function apply_custom_order( $terms ) {
+		if ( 'custom' !== self::get( 'cats_order' ) || ! is_array( $terms ) ) {
+			return $terms;
+		}
+		$pos = array_flip( array_values( (array) self::get( 'cats_custom' ) ) );
+		$big = count( $pos ) + 1;
+		$i   = 0;
+		$idx = array();
+		foreach ( $terms as $t ) {
+			$idx[ $t->term_id ] = $i++;
+		}
+		usort(
+			$terms,
+			function ( $a, $b ) use ( $pos, $big, $idx ) {
+				$pa = isset( $pos[ $a->slug ] ) ? $pos[ $a->slug ] : $big;
+				$pb = isset( $pos[ $b->slug ] ) ? $pos[ $b->slug ] : $big;
+
+				return $pa === $pb ? $idx[ $a->term_id ] - $idx[ $b->term_id ] : $pa - $pb;
+			}
+		);
+
+		return $terms;
+	}
+
 	/**
 	 * Argumentos de orden de las categorías principales según «cats_order» (Menú de categorías). `menu` es el orden
 	 * que se arrastra en Productos → Categorías (argumento `menu_order` de WooCommerce).
@@ -1107,7 +1137,7 @@ class TeDotamos_Template_V1 {
 			) + self::order_args()
 		);
 
-		return is_wp_error( $terms ) ? array() : $terms;
+		return is_wp_error( $terms ) ? array() : self::apply_custom_order( $terms );
 	}
 
 	/**
@@ -1233,7 +1263,7 @@ class TeDotamos_Template_V1 {
 		}
 		$terms = get_terms( $args );
 
-		return is_wp_error( $terms ) ? array() : $terms;
+		return is_wp_error( $terms ) ? array() : ( $slugs ? $terms : self::apply_custom_order( $terms ) );
 	}
 
 	/**
@@ -1828,6 +1858,43 @@ class TeDotamos_Template_V1 {
 		);
 	}
 
+	/** Lista arrastrable de las categorías principales (guarda los slugs en orden). */
+	private static function render_catsort_field( $field, $saved ) {
+		$terms = get_terms( array( 'taxonomy' => 'product_cat', 'parent' => 0, 'hide_empty' => false, 'menu_order' => 'ASC', 'exclude' => self::excluded_default_category() ) );
+		if ( is_wp_error( $terms ) || ! $terms ) {
+			echo '<p class="description">No hay categorías.</p>';
+
+			return;
+		}
+		$pos = array_flip( $saved );
+		$big = count( $pos ) + 1;
+		$i   = 0;
+		$idx = array();
+		foreach ( $terms as $t ) {
+			$idx[ $t->term_id ] = $i++;
+		}
+		usort(
+			$terms,
+			function ( $a, $b ) use ( $pos, $big, $idx ) {
+				$pa = isset( $pos[ $a->slug ] ) ? $pos[ $a->slug ] : $big;
+				$pb = isset( $pos[ $b->slug ] ) ? $pos[ $b->slug ] : $big;
+
+				return $pa === $pb ? $idx[ $a->term_id ] - $idx[ $b->term_id ] : $pa - $pb;
+			}
+		);
+		echo '<ul class="tdt-catsort">';
+		foreach ( $terms as $t ) {
+			printf(
+				'<li><span class="dashicons dashicons-menu tdt-catsort__handle"></span><input type="hidden" name="%s[]" value="%s"><span>%s</span> <small>(%d)</small></li>',
+				esc_attr( $field ),
+				esc_attr( $t->slug ),
+				esc_html( html_entity_decode( $t->name, ENT_QUOTES, 'UTF-8' ) ),
+				(int) $t->count
+			);
+		}
+		echo '</ul>';
+	}
+
 	private static function render_gallery_field( $id, $field, $urls, $defaults ) {
 		printf(
 			'<div class="tdt-gallery" id="%s" data-name="%s" data-defaults="%s">',
@@ -2004,6 +2071,9 @@ class TeDotamos_Template_V1 {
 									case 'hero_items':
 										self::render_hero_items_field( $field, self::hero_items() );
 										break;
+									case 'catsort':
+										self::render_catsort_field( $field, (array) $value );
+										break;
 									case 'gallery':
 										self::render_gallery_field( $id, $field, is_array( $value ) ? $value : (array) $f['default'], $f['default'] );
 										break;
@@ -2056,6 +2126,15 @@ class TeDotamos_Template_V1 {
 						$( '.tdt-acc[open]' ).not( this ).prop( 'open', false );
 					}
 				} );
+				$( '.tdt-catsort' ).sortable( { items: '> li', handle: '.tdt-catsort__handle', axis: 'y', cursor: 'move' } );
+				// La lista solo se muestra con el orden «Personalizado».
+				var $order = $( '#tdt-v1-cats_order' );
+				var $custom = $( '.tdt-f--catsort' );
+				function toggleCustom() {
+					$custom.prop( 'hidden', 'custom' !== $order.val() );
+				}
+				$order.on( 'change', toggleCustom );
+				toggleCustom();
 				$( '.tdt-media' ).on( 'click', function ( e ) {
 					e.preventDefault();
 					var target = $( '#' + $( this ).data( 'target' ) );
@@ -2349,6 +2428,12 @@ class TeDotamos_Template_V1 {
 			.tdt-hslide__row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 			.tdt-hslide.ui-sortable-placeholder { visibility: visible !important; height: 48px; border: 2px dashed #2271b1; background: #f0f6fc; }
 			@media (max-width: 900px) { .tdt-hslide__body { grid-template-columns: 1fr; } }
+			.tdt-f--catsort { grid-column: 1 / -1; }
+			.tdt-f--catsort[hidden] { display: none; }
+			.tdt-catsort { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px 12px; max-width: 1100px; margin: 0; padding: 0; list-style: none; }
+			.tdt-catsort li { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 10px; border: 1px solid #c3c4c7; border-radius: 4px; background: #fff; cursor: move; }
+			.tdt-catsort__handle { color: #8c8f94; }
+			.tdt-catsort li.ui-sortable-helper { box-shadow: 0 4px 12px rgba(0,0,0,.15); }
 			.tdt-gallery__list { margin: 0 0 10px; padding: 0; list-style: none; font-size: 0; }
 			.tdt-gallery__item { position: relative; display: inline-block; vertical-align: top; width: 200px; height: 90px; margin: 0 10px 10px 0; border: 1px solid #c3c4c7; border-radius: 4px; overflow: hidden; background: #1b1d22; cursor: move; }
 			.tdt-gallery__item img { width: 100%; height: 100%; object-fit: cover; display: block; }
