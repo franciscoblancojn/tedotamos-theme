@@ -40,46 +40,11 @@ get_header();
 ?>
 <main class="tdt-home">
 
-	<?php if ( $v1::get( 'hero_enabled' ) ) : ?>
-		<?php
-		$hero_btn1  = $v1::get( 'hero_btn1_url' ) ? $v1::resolve_link( $v1::get( 'hero_btn1_url' ) ) : $cats_url;
-		$hero_btn2  = $tdt_wa_or( 'hero_btn2_url', 'hero_wa_text' );
-		?>
-		<section class="tdt-hero tdt-hero--home">
-			<?php $v1::render_hero_slides(); ?>
-			<div class="tdt-container tdt-hero__inner">
-				<div class="tdt-hero__content">
-					<?php if ( $v1::get( 'hero_kicker' ) ) : ?>
-						<p class="tdt-kicker"><?php echo esc_html( $v1::get( 'hero_kicker' ) ); ?></p>
-					<?php endif; ?>
-					<h1 class="tdt-hero__title">
-						<?php echo esc_html( $v1::get( 'hero_title' ) ); ?>
-						<span class="tdt-accent"><?php echo esc_html( $v1::get( 'hero_highlight' ) ); ?></span>
-					</h1>
-					<?php if ( $v1::get( 'hero_text' ) ) : ?>
-						<p class="tdt-hero__text"><?php echo esc_html( $v1::get( 'hero_text' ) ); ?></p>
-					<?php endif; ?>
-					<div class="tdt-actions">
-						<?php if ( $v1::get( 'hero_btn1_text' ) ) : ?>
-							<a class="tdt-btn tdt-btn--primary" href="<?php echo esc_url( $hero_btn1 ); ?>">
-								<?php echo $v1::icon( 'cart' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-								<?php echo esc_html( $v1::get( 'hero_btn1_text' ) ); ?>
-							</a>
-						<?php endif; ?>
-						<?php if ( $v1::get( 'hero_btn2_text' ) ) : ?>
-							<a class="tdt-btn tdt-btn--ghost" href="<?php echo esc_url( $hero_btn2 ); ?>"<?php echo $tdt_target( $hero_btn2 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
-								<?php echo $v1::icon( 'building' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-								<?php echo esc_html( $v1::get( 'hero_btn2_text' ) ); ?>
-							</a>
-						<?php endif; ?>
-					</div>
-				</div>
-				<?php if ( $v1::get( 'hero_side_text' ) ) : ?>
-					<p class="tdt-hero__side"><?php echo esc_html( $v1::get( 'hero_side_text' ) ); ?></p>
-				<?php endif; ?>
-			</div>
-		</section>
-	<?php endif; ?>
+	<?php
+	if ( $v1::get( 'hero_enabled' ) ) {
+		$v1::render_hero_home(); // slides: Apariencia → TeDotamos → Plantilla V1 → Portada · Hero
+	}
+	?>
 
 	<?php
 	$headers = array_map( 'trim', explode( '|', (string) $v1::get( 'volume_headers' ) ) );

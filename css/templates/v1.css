@@ -564,6 +564,149 @@ body.tdt-tpl-v1 .tdt-hero__side::after {
 	background: var(--tdt-primary);
 }
 
+/* Hero de la portada con slides de fondo + texto (render_hero_home() + js/v1-hero.js).
+   Cada .tdt-hero__slide es un fondo (con su degradado según la posición del texto) y cada
+   .tdt-hero__panel su texto; los textos se apilan en la misma celda de la rejilla para que el
+   alto sea el del más largo y la página no salte al cambiar. */
+body.tdt-tpl-v1 .tdt-hero--slides .tdt-hero__slides::after {
+	content: none;
+}
+
+body.tdt-tpl-v1 .tdt-hero--slides .tdt-hero__slide {
+	transform: none;
+	transition: opacity 1.2s ease;
+}
+
+body.tdt-tpl-v1 .tdt-hero--slides .tdt-hero__slide::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(90deg, rgba(10, 11, 14, .92) 0%, rgba(10, 11, 14, .78) 38%, rgba(10, 11, 14, .25) 70%, rgba(10, 11, 14, .1) 100%);
+}
+
+body.tdt-tpl-v1 .tdt-hero--slides .tdt-hero__slide--right::after {
+	background: linear-gradient(270deg, rgba(10, 11, 14, .92) 0%, rgba(10, 11, 14, .78) 38%, rgba(10, 11, 14, .25) 70%, rgba(10, 11, 14, .1) 100%);
+}
+
+body.tdt-tpl-v1 .tdt-hero--slides .tdt-hero__slide--center::after {
+	background: rgba(10, 11, 14, .6);
+}
+
+body.tdt-tpl-v1 .tdt-hero__bg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	object-fit: cover;
+	object-position: center;
+	transform: scale(1.04);
+	transition: transform 7s ease-out;
+}
+
+body.tdt-tpl-v1 .tdt-hero__slide--left .tdt-hero__bg {
+	object-position: center right;
+}
+
+body.tdt-tpl-v1 .tdt-hero__slide--right .tdt-hero__bg {
+	object-position: center left;
+}
+
+body.tdt-tpl-v1 .tdt-hero__slide.is-active .tdt-hero__bg {
+	transform: none;
+}
+
+body.tdt-tpl-v1 .tdt-hero__panels {
+	position: relative;
+	z-index: 1;
+	display: grid;
+}
+
+body.tdt-tpl-v1 .tdt-hero__panel {
+	grid-area: 1 / 1;
+	width: 100%;
+	opacity: 0;
+	visibility: hidden;
+	transition: opacity .6s ease, visibility 0s .6s;
+}
+
+body.tdt-tpl-v1 .tdt-hero__panel.is-active {
+	opacity: 1;
+	visibility: visible;
+	transition: opacity .8s ease .25s, visibility 0s;
+}
+
+body.tdt-tpl-v1 .tdt-hero__panel--right {
+	justify-content: flex-end;
+}
+
+body.tdt-tpl-v1 .tdt-hero__panel--right .tdt-hero__side {
+	right: auto;
+	left: 20px;
+}
+
+body.tdt-tpl-v1 .tdt-hero__panel--center {
+	justify-content: center;
+	text-align: center;
+}
+
+body.tdt-tpl-v1 .tdt-hero__panel--center .tdt-actions {
+	justify-content: center;
+}
+
+body.tdt-tpl-v1 .tdt-hero__panel--center .tdt-hero__side {
+	display: none;
+}
+
+/* Texto con formato del editor (párrafos, listas, negritas, colores). */
+body.tdt-tpl-v1 .tdt-hero--slides .tdt-hero__text > :first-child {
+	margin-top: 0;
+}
+
+body.tdt-tpl-v1 .tdt-hero--slides .tdt-hero__text > :last-child {
+	margin-bottom: 0;
+}
+
+body.tdt-tpl-v1 .tdt-hero--slides .tdt-hero__text p,
+body.tdt-tpl-v1 .tdt-hero--slides .tdt-hero__text ul,
+body.tdt-tpl-v1 .tdt-hero--slides .tdt-hero__text ol {
+	margin: 0 0 10px;
+	color: inherit;
+	font-size: inherit;
+	line-height: inherit;
+}
+
+body.tdt-tpl-v1 .tdt-hero--slides .tdt-hero__text ul,
+body.tdt-tpl-v1 .tdt-hero--slides .tdt-hero__text ol {
+	padding-left: 1.2em;
+}
+
+body.tdt-tpl-v1 .tdt-hero--slides .tdt-hero__text h2,
+body.tdt-tpl-v1 .tdt-hero--slides .tdt-hero__text h3,
+body.tdt-tpl-v1 .tdt-hero--slides .tdt-hero__text h4 {
+	margin: 0 0 10px;
+	color: #fff;
+}
+
+body.tdt-tpl-v1 .tdt-hero--slides .tdt-hero__text strong,
+body.tdt-tpl-v1 .tdt-hero--slides .tdt-hero__text b {
+	color: #fff;
+}
+
+body.tdt-tpl-v1 .tdt-hero--slides .tdt-hero__text a,
+body.tdt-tpl-v1 .tdt-hero--slides .tdt-hero__title a {
+	color: var(--tdt-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body.tdt-tpl-v1 .tdt-hero__bg,
+	body.tdt-tpl-v1 .tdt-hero__panel,
+	body.tdt-tpl-v1 .tdt-hero__panel.is-active {
+		transform: none;
+		transition: none;
+	}
+}
+
 /* Descuentos por volumen */
 body.tdt-tpl-v1 .tdt-volume-wrap {
 	margin-top: -36px;
@@ -2497,6 +2640,22 @@ body.tdt-tpl-v1 .tdt-cats__children li.is-navigating {
 
 	body.tdt-tpl-v1 .tdt-hero__slide {
 		object-position: 70% center;
+	}
+
+	body.tdt-tpl-v1 .tdt-hero--slides .tdt-hero__slide::after,
+	body.tdt-tpl-v1 .tdt-hero--slides .tdt-hero__slide--right::after,
+	body.tdt-tpl-v1 .tdt-hero--slides .tdt-hero__slide--center::after {
+		background: linear-gradient(180deg, rgba(10, 11, 14, .82) 0%, rgba(10, 11, 14, .72) 60%, rgba(10, 11, 14, .55) 100%);
+	}
+
+	body.tdt-tpl-v1 .tdt-hero__bg,
+	body.tdt-tpl-v1 .tdt-hero__slide--left .tdt-hero__bg,
+	body.tdt-tpl-v1 .tdt-hero__slide--right .tdt-hero__bg {
+		object-position: 70% center;
+	}
+
+	body.tdt-tpl-v1 .tdt-hero__panel--right {
+		justify-content: flex-start;
 	}
 
 	body.tdt-tpl-v1 .tdt-hero__dots {

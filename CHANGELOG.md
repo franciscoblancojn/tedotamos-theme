@@ -4,6 +4,19 @@ Todos los cambios importantes del tema TeDotamos. Formato basado en [Keep a Chan
 
 > ✍️ Antes de publicar, agrega arriba una sección `## [Sin publicar]` con los cambios. `npm run push-v -- patch|minor|major` la renombra a `## [X.Y.Z] - fecha`, y no publica si esa sección no existe.
 
+## [1.6.0] - 2026-12-12
+
+### ✨ Añadido
+- 🖼️ **Banner de la portada con slides de texto + imagen** (Apariencia → TeDotamos → Plantilla V1 → Portada · Hero). Cada slide tiene su imagen de fondo, antetítulo, título, texto, dos botones, frase lateral y posición del texto (izquierda, centro o derecha). Se pueden añadir, quitar y ordenar (arrastrando o con ↑ ↓).
+  - Título y texto con **editor visual** (negrita, cursiva, subrayado, color, enlaces; en el texto también párrafos, títulos, listas y alineación) y pestaña de código. Se guarda filtrado (`wp_kses`): sin scripts ni iframes.
+  - Enlaces de botón: una URL, `whatsapp` (mensaje del campo de abajo), `{tienda}`, `{ofertas}` o `{marcas}`.
+  - Fondo y texto cambian a la vez (`js/v1-hero.js`), con pausa al pasar el ratón o al enfocar un botón. **Un solo H1** (el título del primer slide); los demás son H2. Los textos ocultos llevan `inert`.
+  - 4 slides por defecto: el texto actual con `hero-1-operarios.webp`, «Dotación empresarial directa de fábrica» (fin de año, crédito Sistecrédito y Addi), «Ofertas especiales» (35 % y 40 %) y el saludo de Navidad 2027 de GRUPSITI SAS.
+  - Migración: si ya había textos o imágenes guardados en los campos anteriores, el primer slide los conserva hasta que se guarde de nuevo.
+
+### 🗑️ Eliminado
+- Campos sueltos del hero (antetítulo, título, texto, botones, frase y galería de imágenes): pasan a cada slide. Imagen `images/hero/hero-2-equipos.webp`.
+
 ## [1.5.25] - 2026-12-12
 
 ### ⚡ Mejorado

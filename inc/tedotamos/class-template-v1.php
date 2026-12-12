@@ -98,20 +98,11 @@ class TeDotamos_Template_V1 {
 				'home_enabled' => array( 'type' => 'checkbox', 'label' => 'Usar la portada V1 (reemplaza la portada de Elementor mientras V1 esté activa)', 'default' => 1 ),
 			),
 			'Portada · Hero'    => array(
-				'hero_enabled'   => array( 'type' => 'checkbox', 'label' => 'Mostrar', 'default' => 1 ),
-				'hero_kicker'    => array( 'type' => 'text', 'label' => 'Antetítulo', 'default' => 'Industria · Empresas · Negocios · Personas' ),
-				'hero_title'     => array( 'type' => 'text', 'label' => 'Título', 'default' => 'Todo para dotar' ),
-				'hero_highlight' => array( 'type' => 'text', 'label' => 'Título (parte resaltada)', 'default' => 'y equipar tu empresa' ),
-				'hero_text'      => array( 'type' => 'textarea', 'label' => 'Texto', 'default' => 'Productos de calidad, marcas confiables y los mejores precios en dotación, seguridad industrial, EPP, maquinaria, herramientas, insumos y mucho más.' ),
-				'hero_btn1_text' => array( 'type' => 'text', 'label' => 'Botón 1: texto', 'default' => 'Ir a la tienda' ),
-				'hero_btn1_url'  => array( 'type' => 'url', 'label' => 'Botón 1: enlace', 'default' => '', 'help' => 'Vacío = página de categorías.' ),
-				'hero_btn2_text' => array( 'type' => 'text', 'label' => 'Botón 2: texto', 'default' => 'Comprar para empresa' ),
-				'hero_btn2_url'  => array( 'type' => 'url', 'label' => 'Botón 2: enlace', 'default' => '', 'help' => 'Vacío = WhatsApp con el mensaje de abajo.' ),
-				'hero_wa_text'   => array( 'type' => 'textarea', 'label' => 'Botón 2: mensaje de WhatsApp', 'default' => 'Hola, quiero comprar para mi empresa. ¿Me pueden asesorar con una cotización?' ),
-				'hero_slides'    => array( 'type' => 'gallery', 'label' => 'Slider de fondo: imágenes', 'default' => self::theme_hero_images(), 'help' => 'Arrastra para cambiar el orden. Sin imágenes = las del tema (images/hero/). Recomendado: 1920×800 px o más, con lo importante a la derecha (el texto va a la izquierda).' ),
-				'hero_interval'  => array( 'type' => 'number', 'label' => 'Slider de fondo: segundos por imagen', 'default' => 6, 'min' => 3, 'max' => 20 ),
-				'hero_image'     => array( 'type' => 'image', 'label' => 'Imagen de fondo (página de categorías)', 'default' => '', 'help' => 'Fondo del encabezado de la página de categorías. La portada usa el slider de arriba.' ),
-				'hero_side_text' => array( 'type' => 'text', 'label' => 'Frase lateral', 'default' => 'Tu seguridad y la de tu equipo empieza aquí' ),
+				'hero_enabled'  => array( 'type' => 'checkbox', 'label' => 'Mostrar', 'default' => 1 ),
+				'hero_items'    => array( 'type' => 'hero_items', 'label' => 'Slides', 'default' => self::default_hero_items(), 'help' => 'Cada slide tiene su imagen de fondo, su texto y sus botones. Arrastra o usa ↑ ↓ para cambiar el orden; el título del primero es el H1 de la portada. Imagen recomendada: 1920×800 px, con lo importante del lado contrario al texto. Enlaces: una URL, <code>whatsapp</code> (mensaje de abajo), <code>{tienda}</code>, <code>{ofertas}</code> o <code>{marcas}</code>.' ),
+				'hero_interval' => array( 'type' => 'number', 'label' => 'Segundos por slide', 'default' => 6, 'min' => 3, 'max' => 20 ),
+				'hero_wa_text'  => array( 'type' => 'textarea', 'label' => 'Mensaje de WhatsApp de los botones con enlace «whatsapp»', 'default' => 'Hola, quiero comprar para mi empresa. ¿Me pueden asesorar con una cotización?' ),
+				'hero_image'    => array( 'type' => 'image', 'label' => 'Imagen de fondo (página de categorías)', 'default' => '', 'help' => 'Fondo del encabezado de la página de categorías. La portada usa los slides de arriba.' ),
 			),
 			'Portada · Descuentos por volumen' => array(
 				'volume_enabled'   => array( 'type' => 'checkbox', 'label' => 'Mostrar', 'default' => 1 ),
@@ -283,6 +274,9 @@ class TeDotamos_Template_V1 {
 					break;
 				case 'brand_items':
 					$clean[ $key ] = self::sanitize_brand_items( $value );
+					break;
+				case 'hero_items':
+					$clean[ $key ] = self::sanitize_hero_items( $value );
 					break;
 				case 'gallery':
 					$clean[ $key ] = array_values( array_filter( array_map( 'esc_url_raw', array_map( 'trim', (array) $value ) ) ) );
@@ -461,7 +455,7 @@ class TeDotamos_Template_V1 {
 			$js = get_template_directory() . '/js/v1-topbar.js';
 			wp_enqueue_script( 'tedotamos-v1-topbar', get_template_directory_uri() . '/js/v1-topbar.js', array(), filemtime( $js ), true );
 		}
-		if ( self::is_v1_front_page() && self::get( 'hero_enabled' ) && count( self::hero_slides() ) > 1 ) {
+		if ( self::is_v1_front_page() && self::get( 'hero_enabled' ) && count( self::hero_items() ) > 1 ) {
 			$js = get_template_directory() . '/js/v1-hero.js';
 			wp_enqueue_script( 'tedotamos-v1-hero', get_template_directory_uri() . '/js/v1-hero.js', array(), filemtime( $js ), true );
 		}
@@ -536,63 +530,266 @@ class TeDotamos_Template_V1 {
 		echo '</ul></div></div>';
 	}
 
-	/**
-	 * Imágenes del slider de fondo del hero de la portada.
-	 *
-	 * @return string[] URLs.
-	 */
-	public static function hero_slides() {
-		$value = self::get( 'hero_slides' );
-		if ( is_string( $value ) ) {
-			// 1.4.11 guardaba una URL por línea (campo de texto).
-			$value = preg_split( '/\r\n|\r|\n/', $value );
-		}
-		$urls = array_values( array_filter( array_map( 'esc_url_raw', array_map( 'trim', (array) $value ) ) ) );
+	// ------------------------------------------------------------------ hero de la portada (slides)
 
-		return $urls ? $urls : self::theme_hero_images();
+	/** Campos de un slide del hero. */
+	const HERO_ITEM = array(
+		'image'     => '',
+		'align'     => 'left',
+		'kicker'    => '',
+		'title'     => '',
+		'text'      => '',
+		'btn1_text' => '',
+		'btn1_link' => '',
+		'btn2_text' => '',
+		'btn2_link' => '',
+		'side'      => '',
+	);
+
+	const HERO_ALIGN = array(
+		'left'   => 'Texto a la izquierda',
+		'center' => 'Texto al centro',
+		'right'  => 'Texto a la derecha',
+	);
+
+	/** Etiquetas permitidas en el título de un slide (en línea: sin párrafos ni bloques). */
+	public static function hero_title_tags() {
+		$attrs = array(
+			'class' => true,
+			'style' => true,
+		);
+
+		return array(
+			'strong' => array(),
+			'b'      => array(),
+			'em'     => array(),
+			'i'      => array(),
+			'u'      => array(),
+			's'      => array(),
+			'del'    => array(),
+			'sup'    => array(),
+			'sub'    => array(),
+			'br'     => array(),
+			'span'   => $attrs,
+			'mark'   => $attrs,
+			'a'      => array_merge( $attrs, array( 'href' => true, 'target' => true, 'rel' => true ) ),
+		);
+	}
+
+	public static function theme_hero_image( $file ) {
+		return get_template_directory_uri() . '/images/hero/' . rawurlencode( $file );
 	}
 
 	/**
-	 * Imágenes del slider incluidas en el tema (images/hero/), en orden alfabético.
-	 *
-	 * @return string[] URLs.
+	 * Slides por defecto: el primero con el texto y la primera imagen que tenía el hero antes de los slides
+	 * (lo guardado en los campos hero_* de 1.5.25 o anteriores, si existe), y los de temporada del tema.
 	 */
-	public static function theme_hero_images() {
-		$urls  = array();
-		$files = glob( get_template_directory() . '/images/hero/*' );
-		foreach ( $files ? $files : array() as $file ) {
-			if ( preg_match( '/\.(webp|jpe?g|png)$/i', $file ) ) {
-				$urls[] = get_template_directory_uri() . '/images/hero/' . rawurlencode( basename( $file ) );
+	public static function default_hero_items() {
+		$saved  = (array) get_option( self::OPTION, array() );
+		$legacy = function ( $key, $default ) use ( $saved ) {
+			return isset( $saved[ $key ] ) && '' !== $saved[ $key ] ? $saved[ $key ] : $default;
+		};
+		$images = isset( $saved['hero_slides'] ) ? $saved['hero_slides'] : array();
+		$images = array_values( array_filter( array_map( 'trim', is_string( $images ) ? preg_split( '/\r\n|\r|\n/', $images ) : (array) $images ) ) ); // 1.4.11 guardaba una URL por línea
+		$btn1   = $legacy( 'hero_btn1_text', 'Ir a la tienda' );
+
+		return array(
+			array_merge(
+				self::HERO_ITEM,
+				array(
+					'image'     => $images ? $images[0] : self::theme_hero_image( 'hero-1-operarios.webp' ),
+					'kicker'    => $legacy( 'hero_kicker', 'Industria · Empresas · Negocios · Personas' ),
+					'title'     => esc_html( $legacy( 'hero_title', 'Todo para dotar' ) ) . ' <span class="tdt-accent">' . esc_html( $legacy( 'hero_highlight', 'y equipar tu empresa' ) ) . '</span>',
+					'text'      => '<p>' . esc_html( $legacy( 'hero_text', 'Productos de calidad, marcas confiables y los mejores precios en dotación, seguridad industrial, EPP, maquinaria, herramientas, insumos y mucho más.' ) ) . '</p>',
+					'btn1_text' => 'Comprar ahora' === $btn1 ? 'Ir a la tienda' : $btn1,
+					'btn1_link' => $legacy( 'hero_btn1_url', '{tienda}' ),
+					'btn2_text' => $legacy( 'hero_btn2_text', 'Comprar para empresa' ),
+					'btn2_link' => $legacy( 'hero_btn2_url', 'whatsapp' ),
+					'side'      => $legacy( 'hero_side_text', 'Tu seguridad y la de tu equipo empieza aquí' ),
+				)
+			),
+			array_merge(
+				self::HERO_ITEM,
+				array(
+					'image'     => self::theme_hero_image( 'hero-2-fin-de-ano.webp' ),
+					'kicker'    => 'Prepárate para fin de año',
+					'title'     => 'Dotación empresarial <span class="tdt-accent">directa de fábrica</span>',
+					'text'      => '<p><strong>Descuentos al por mayor</strong> y pago con <strong>Crédito fácil: Sistecrédito y Addi</strong>.</p>',
+					'btn1_text' => 'Cotiza ahora',
+					'btn1_link' => 'whatsapp',
+					'btn2_text' => 'Ir a la tienda',
+					'btn2_link' => '{tienda}',
+				)
+			),
+			array_merge(
+				self::HERO_ITEM,
+				array(
+					'image'     => self::theme_hero_image( 'hero-3-ofertas.webp' ),
+					'align'     => 'right',
+					'kicker'    => '35 % y 40 % de descuento',
+					'title'     => 'Ofertas <span class="tdt-accent">especiales</span>',
+					'text'      => '<p>En dotación y vestuario empresarial.</p>',
+					'btn1_text' => 'Ver ofertas',
+					'btn1_link' => '{ofertas}',
+				)
+			),
+			array_merge(
+				self::HERO_ITEM,
+				array(
+					'image'  => self::theme_hero_image( 'hero-4-navidad.webp' ),
+					'kicker' => 'Felices fiestas',
+					'title'  => 'Que esta <span class="tdt-accent">Navidad</span>',
+					'text'   => '<p>esté llena de amor, paz y prosperidad para ti, tu familia y tu empresa. Y que el Año Nuevo <strong>2027</strong> sea próspero y lleno de bendiciones.</p><p>Les desea: <strong>GRUPSITI SAS | TeDotamos.com</strong></p>',
+				)
+			),
+		);
+	}
+
+	/**
+	 * Limpia los slides del formulario: [clave => campos]. Se conserva el orden en que llegan; se descartan los
+	 * slides sin imagen, título ni texto.
+	 */
+	public static function sanitize_hero_items( $value ) {
+		$out = array();
+		foreach ( (array) $value as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
 			}
+			$row  = array_merge( self::HERO_ITEM, array_intersect_key( wp_unslash( $row ), self::HERO_ITEM ) );
+			$item = array(
+				'image'     => esc_url_raw( trim( (string) $row['image'] ) ),
+				'align'     => isset( self::HERO_ALIGN[ $row['align'] ] ) ? $row['align'] : 'left',
+				'kicker'    => sanitize_text_field( $row['kicker'] ),
+				'title'     => trim( wp_kses( (string) $row['title'], self::hero_title_tags() ) ),
+				'text'      => trim( wp_kses_post( (string) $row['text'] ) ),
+				'btn1_text' => sanitize_text_field( $row['btn1_text'] ),
+				'btn1_link' => self::sanitize_hero_link( $row['btn1_link'] ),
+				'btn2_text' => sanitize_text_field( $row['btn2_text'] ),
+				'btn2_link' => self::sanitize_hero_link( $row['btn2_link'] ),
+				'side'      => sanitize_text_field( $row['side'] ),
+			);
+			if ( '' === $item['image'] && '' === wp_strip_all_tags( $item['title'] ) && '' === wp_strip_all_tags( $item['text'] ) ) {
+				continue;
+			}
+			$out[] = $item;
 		}
 
-		return $urls;
+		return $out;
+	}
+
+	/** Enlace de botón: «whatsapp», un enlace especial ({tienda}…) o una URL. */
+	private static function sanitize_hero_link( $link ) {
+		$link = trim( (string) $link );
+		if ( 'whatsapp' === strtolower( $link ) ) {
+			return 'whatsapp';
+		}
+		if ( preg_match( '/^\{[a-z]+\}$/', $link ) ) {
+			return $link;
+		}
+
+		return esc_url_raw( $link );
+	}
+
+	/** Slides guardados (o los por defecto), con todos los campos. */
+	public static function hero_items() {
+		$items = self::get( 'hero_items' );
+		$items = is_array( $items ) && $items ? $items : self::default_hero_items();
+
+		return array_values(
+			array_map(
+				function ( $item ) {
+					return array_merge( self::HERO_ITEM, (array) $item );
+				},
+				$items
+			)
+		);
+	}
+
+	/** URL de un botón del hero: vacío = tienda (botón 1) o WhatsApp (botón 2). */
+	public static function hero_link( $link, $fallback ) {
+		$link = '' === trim( (string) $link ) ? $fallback : $link;
+		if ( 'whatsapp' === $link ) {
+			$wa = self::wa( 'hero_wa_text' );
+
+			return $wa ? $wa : ( self::get( 'quote_enabled' ) ? '#tdt-quote' : self::categories_url() );
+		}
+
+		return self::resolve_link( $link );
+	}
+
+	private static function hero_button( $text, $link, $fallback, $class ) {
+		if ( '' === $text ) {
+			return '';
+		}
+		$url  = self::hero_link( $link, $fallback );
+		$icon = 'whatsapp' === ( '' === trim( (string) $link ) ? $fallback : $link ) ? 'building' : 'cart';
+
+		return sprintf(
+			'<a class="tdt-btn %s" href="%s"%s>%s%s</a>',
+			esc_attr( $class ),
+			esc_url( $url ),
+			0 === strpos( $url, 'https://wa.me/' ) ? ' target="_blank" rel="noopener"' : '',
+			self::icon( $icon ),
+			esc_html( $text )
+		);
 	}
 
 	/**
-	 * Slider de fondo del hero (las imágenes se alternan con js/v1-hero.js; sin JS se queda la
-	 * primera). La primera imagen carga con prioridad (es lo primero que se ve).
+	 * Hero de la portada: fondos apilados (.tdt-hero__slides), textos apilados (.tdt-hero__panels) y puntos.
+	 * js/v1-hero.js alterna los dos a la vez; sin JS queda el primero. El título del primer slide es el H1; el de
+	 * los demás, H2. La primera imagen carga con prioridad y sin lazy load (es lo primero que se ve).
 	 */
-	public static function render_hero_slides() {
-		$slides = self::hero_slides();
-		if ( ! $slides ) {
+	public static function render_hero_home() {
+		$items = self::hero_items();
+		if ( ! $items ) {
 			return;
 		}
+		$count = count( $items );
+		echo '<section class="tdt-hero tdt-hero--home tdt-hero--slides"' . ( $count > 1 ? ' aria-roledescription="carrusel"' : '' ) . '>';
 		echo '<div class="tdt-hero__slides" data-interval="' . (int) self::get( 'hero_interval' ) . '">';
-		foreach ( $slides as $i => $url ) {
+		foreach ( $items as $i => $item ) {
 			printf(
-				'<img class="tdt-hero__slide%s" src="%s" alt="" aria-hidden="true" decoding="async"%s>',
+				'<div class="tdt-hero__slide tdt-hero__slide--%s%s">%s</div>',
+				esc_attr( $item['align'] ),
 				0 === $i ? ' is-active' : '',
-				esc_url( $url ),
-				0 === $i ? ' fetchpriority="high"' : ' loading="lazy"'
+				$item['image'] ? sprintf(
+					'<img class="tdt-hero__bg" src="%s" alt="" aria-hidden="true" decoding="async"%s>',
+					esc_url( $item['image'] ),
+					0 === $i ? ' fetchpriority="high" data-no-lazy="1"' : ' loading="lazy"'
+				) : ''
 			);
 		}
+		echo '</div><div class="tdt-hero__panels">';
+		foreach ( $items as $i => $item ) {
+			$tag = 0 === $i ? 'h1' : 'h2';
+			printf( '<div class="tdt-container tdt-hero__inner tdt-hero__panel tdt-hero__panel--%s%s"%s>', esc_attr( $item['align'] ), 0 === $i ? ' is-active' : '', 0 === $i ? '' : ' aria-hidden="true" inert' );
+			echo '<div class="tdt-hero__content">';
+			if ( '' !== $item['kicker'] ) {
+				echo '<p class="tdt-kicker">' . esc_html( $item['kicker'] ) . '</p>';
+			}
+			if ( '' !== $item['title'] ) {
+				printf( '<%1$s class="tdt-hero__title">%2$s</%1$s>', $tag, wp_kses( $item['title'], self::hero_title_tags() ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			}
+			if ( '' !== $item['text'] ) {
+				echo '<div class="tdt-hero__text">' . wpautop( wp_kses_post( $item['text'] ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			}
+			$buttons = self::hero_button( $item['btn1_text'], $item['btn1_link'], '{tienda}', 'tdt-btn--primary' )
+				. self::hero_button( $item['btn2_text'], $item['btn2_link'], 'whatsapp', 'tdt-btn--ghost' );
+			if ( '' !== $buttons ) {
+				echo '<div class="tdt-actions">' . $buttons . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			}
+			echo '</div>';
+			if ( '' !== $item['side'] ) {
+				echo '<p class="tdt-hero__side">' . esc_html( $item['side'] ) . '</p>';
+			}
+			echo '</div>';
+		}
 		echo '</div>';
-		if ( count( $slides ) > 1 ) {
-			echo '<div class="tdt-hero__dots" role="tablist" aria-label="Imágenes del banner">';
-			foreach ( $slides as $i => $url ) {
+		if ( $count > 1 ) {
+			echo '<div class="tdt-hero__dots" role="tablist" aria-label="Slides del banner">';
+			foreach ( $items as $i => $item ) {
 				printf(
-					'<button type="button" class="tdt-hero__dot%s" aria-label="Imagen %d"%s></button>',
+					'<button type="button" class="tdt-hero__dot%s" aria-label="Slide %d"%s></button>',
 					0 === $i ? ' is-active' : '',
 					$i + 1,
 					0 === $i ? ' aria-current="true"' : ''
@@ -600,6 +797,7 @@ class TeDotamos_Template_V1 {
 			}
 			echo '</div>';
 		}
+		echo '</section>';
 	}
 
 	public static function is_v1_front_page() {
@@ -1587,8 +1785,90 @@ class TeDotamos_Template_V1 {
 		echo '</div>';
 	}
 
+	/**
+	 * Editor de slides del hero: una tarjeta por slide (imagen, posición del texto, antetítulo, título y texto con
+	 * editor visual, botones y frase lateral). Las filas nuevas salen de una <template> con __KEY__ en los nombres.
+	 * Los editores (TinyMCE + pestaña Código) se crean en JS con wp.editor.initialize().
+	 */
+	public static function render_hero_items_field( $field, $items ) {
+		echo '<div class="tdt-hslides" data-name="' . esc_attr( $field ) . '">';
+		echo '<ol class="tdt-hslides__list">';
+		foreach ( $items as $i => $item ) {
+			self::render_hero_item_row( $field, 'k' . $i, $item );
+		}
+		echo '</ol>';
+		echo '<template class="tdt-hslides__template">';
+		self::render_hero_item_row( $field, '__KEY__', self::HERO_ITEM );
+		echo '</template>';
+		echo '<button type="button" class="button tdt-hslides__add">Añadir slide</button>';
+		echo '</div>';
+	}
+
+	private static function render_hero_item_row( $field, $key, $item ) {
+		$name = function ( $sub ) use ( $field, $key ) {
+			return esc_attr( $field . '[' . $key . '][' . $sub . ']' );
+		};
+		$uid  = 'tdt-hs-' . $key;
+		$text = function ( $sub, $label, $placeholder = '' ) use ( $name, $item, $uid ) {
+			printf(
+				'<label class="tdt-hslide__field"><span>%s</span><input type="text" id="%s" name="%s" value="%s" placeholder="%s" class="widefat"></label>',
+				esc_html( $label ),
+				esc_attr( $uid . '-' . $sub ),
+				$name( $sub ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ya escapado
+				esc_attr( $item[ $sub ] ),
+				esc_attr( $placeholder )
+			);
+		};
+		?>
+		<li class="tdt-hslide">
+			<div class="tdt-hslide__bar">
+				<span class="tdt-hslide__handle dashicons dashicons-move" title="Arrastrar"></span>
+				<strong class="tdt-hslide__num">Slide</strong>
+				<span class="tdt-hslide__summary"></span>
+				<button type="button" class="button-link tdt-hslide__up" aria-label="Subir">↑</button>
+				<button type="button" class="button-link tdt-hslide__down" aria-label="Bajar">↓</button>
+				<button type="button" class="button-link tdt-hslide__toggle">Editar</button>
+				<button type="button" class="button-link-delete tdt-hslide__remove">Quitar</button>
+			</div>
+			<div class="tdt-hslide__body">
+				<div class="tdt-hslide__media">
+					<img class="tdt-hslide__img" src="<?php echo esc_url( $item['image'] ); ?>" alt="">
+					<input type="url" class="widefat tdt-hslide__image" id="<?php echo esc_attr( $uid . '-image' ); ?>" name="<?php echo $name( 'image' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>" value="<?php echo esc_attr( $item['image'] ); ?>" placeholder="URL de la imagen de fondo">
+					<button type="button" class="button tdt-hslide__pick">Elegir imagen</button>
+					<label class="tdt-hslide__field"><span>Posición del texto</span>
+						<select name="<?php echo $name( 'align' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>">
+							<?php foreach ( self::HERO_ALIGN as $k => $label ) : ?>
+								<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $item['align'], $k ); ?>><?php echo esc_html( $label ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</label>
+				</div>
+				<div class="tdt-hslide__texts">
+					<?php $text( 'kicker', 'Antetítulo' ); ?>
+					<div class="tdt-hslide__field"><span>Título</span>
+						<textarea class="tdt-hslide__editor" data-mode="title" id="<?php echo esc_attr( $uid . '-title' ); ?>" name="<?php echo $name( 'title' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>" rows="2"><?php echo esc_textarea( $item['title'] ); ?></textarea>
+					</div>
+					<div class="tdt-hslide__field"><span>Texto</span>
+						<textarea class="tdt-hslide__editor" data-mode="text" id="<?php echo esc_attr( $uid . '-text' ); ?>" name="<?php echo $name( 'text' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>" rows="4"><?php echo esc_textarea( $item['text'] ); ?></textarea>
+					</div>
+					<div class="tdt-hslide__row">
+						<?php $text( 'btn1_text', 'Botón 1: texto', 'Vacío = sin botón' ); ?>
+						<?php $text( 'btn1_link', 'Botón 1: enlace', 'Vacío = {tienda}' ); ?>
+					</div>
+					<div class="tdt-hslide__row">
+						<?php $text( 'btn2_text', 'Botón 2: texto', 'Vacío = sin botón' ); ?>
+						<?php $text( 'btn2_link', 'Botón 2: enlace', 'Vacío = whatsapp' ); ?>
+					</div>
+					<?php $text( 'side', 'Frase lateral (solo computador)', 'Vacío = sin frase' ); ?>
+				</div>
+			</div>
+		</li>
+		<?php
+	}
+
 	public static function render_settings() {
 		wp_enqueue_media();
+		wp_enqueue_editor();
 		wp_enqueue_script( 'jquery-ui-sortable' );
 		$name = self::OPTION;
 		self::render_setup();
@@ -1639,8 +1919,11 @@ class TeDotamos_Template_V1 {
 									case 'brand_items':
 										self::render_brands_field( $id, $field, is_array( $value ) ? $value : $f['default'], $f['default'] );
 										break;
+									case 'hero_items':
+										self::render_hero_items_field( $field, self::hero_items() );
+										break;
 									case 'gallery':
-										self::render_gallery_field( $id, $field, self::hero_slides(), $f['default'] );
+										self::render_gallery_field( $id, $field, is_array( $value ) ? $value : (array) $f['default'], $f['default'] );
 										break;
 									case 'page':
 										wp_dropdown_pages(
@@ -1752,6 +2035,144 @@ class TeDotamos_Template_V1 {
 					} );
 				} );
 
+				// Slides del hero: editores visuales (wp.editor), añadir, quitar, ordenar e imagen.
+				$( '.tdt-hslides' ).each( function () {
+					var $box = $( this );
+					var $list = $box.find( '.tdt-hslides__list' );
+					var n = 0;
+					var TOOLBARS = {
+						title: 'bold,italic,underline,strikethrough,forecolor,link,unlink,removeformat,undo,redo',
+						text: 'formatselect,bold,italic,underline,forecolor,bullist,numlist,alignleft,aligncenter,alignright,link,unlink,removeformat,undo,redo'
+					};
+					function editors( $li ) {
+						return $li.find( 'textarea.tdt-hslide__editor' );
+					}
+					function start( $li ) {
+						if ( ! window.wp || ! wp.editor ) {
+							return;
+						}
+						editors( $li ).each( function () {
+							var title = 'title' === $( this ).data( 'mode' );
+							wp.editor.initialize( this.id, {
+								tinymce: {
+									wpautop: ! title,
+									forced_root_block: title ? '' : 'p',
+									toolbar1: title ? TOOLBARS.title : TOOLBARS.text,
+									toolbar2: '',
+									plugins: 'charmap,colorpicker,lists,paste,tabfocus,textcolor,wordpress,wplink,wptextpattern',
+									height: title ? 70 : 140,
+									content_style: 'body{font-family:Inter,-apple-system,sans-serif;font-size:15px;background:#23262d;color:#fff}a{color:#f57c00}.tdt-accent{color:#f57c00}'
+								},
+								quicktags: { buttons: 'strong,em,link,ul,li,close' },
+								mediaButtons: false
+							} );
+						} );
+					}
+					function stop( $li ) {
+						if ( ! window.wp || ! wp.editor ) {
+							return;
+						}
+						editors( $li ).each( function () {
+							if ( window.tinymce && tinymce.get( this.id ) ) {
+								tinymce.get( this.id ).save();
+							}
+							wp.editor.remove( this.id );
+						} );
+					}
+					function summary( $li ) {
+						var title = $li.find( 'textarea[data-mode="title"]' ).val() || '';
+						$li.find( '.tdt-hslide__summary' ).text( $( '<div>' ).html( title ).text().slice( 0, 70 ) );
+					}
+					function renumber() {
+						$list.children().each( function ( i ) {
+							$( this ).find( '.tdt-hslide__num' ).text( 'Slide ' + ( i + 1 ) + ( 0 === i ? ' · H1' : '' ) );
+						} );
+					}
+					function move( $li, dir ) {
+						var $other = dir < 0 ? $li.prev() : $li.next();
+						if ( ! $other.length ) {
+							return;
+						}
+						stop( $li );
+						stop( $other );
+						if ( dir < 0 ) {
+							$li.insertBefore( $other );
+						} else {
+							$li.insertAfter( $other );
+						}
+						start( $li );
+						start( $other );
+						renumber();
+					}
+					$list.children().each( function () {
+						start( $( this ) );
+						summary( $( this ) );
+						$( this ).addClass( 'is-collapsed' );
+					} );
+					renumber();
+					$list.sortable( {
+						items: '> li',
+						handle: '.tdt-hslide__handle',
+						axis: 'y',
+						cursor: 'move',
+						start: function ( e, ui ) {
+							stop( ui.item );
+						},
+						stop: function ( e, ui ) {
+							start( ui.item );
+							renumber();
+						}
+					} );
+					$box.on( 'click', '.tdt-hslide__toggle', function () {
+						var $li = $( this ).closest( 'li' );
+						$li.toggleClass( 'is-collapsed' );
+						summary( $li );
+					} );
+					$box.on( 'click', '.tdt-hslide__up', function () {
+						move( $( this ).closest( 'li' ), -1 );
+					} );
+					$box.on( 'click', '.tdt-hslide__down', function () {
+						move( $( this ).closest( 'li' ), 1 );
+					} );
+					$box.on( 'click', '.tdt-hslide__remove', function () {
+						if ( window.confirm( '¿Quitar este slide? Se aplica al guardar.' ) ) {
+							var $li = $( this ).closest( 'li' );
+							stop( $li );
+							$li.remove();
+							renumber();
+						}
+					} );
+					$box.on( 'input change', '.tdt-hslide__image', function () {
+						$( this ).siblings( '.tdt-hslide__img' ).attr( 'src', this.value );
+					} );
+					$box.on( 'click', '.tdt-hslide__pick', function ( e ) {
+						e.preventDefault();
+						var $media = $( this ).closest( '.tdt-hslide__media' );
+						var frame = wp.media( { title: 'Imagen de fondo del slide', button: { text: 'Usar esta imagen' }, multiple: false, library: { type: 'image' } } );
+						frame.on( 'select', function () {
+							var url = frame.state().get( 'selection' ).first().toJSON().url;
+							$media.find( '.tdt-hslide__image' ).val( url );
+							$media.find( '.tdt-hslide__img' ).attr( 'src', url );
+						} );
+						frame.open();
+					} );
+					$box.on( 'click', '.tdt-hslides__add', function ( e ) {
+						e.preventDefault();
+						n++;
+						var key = 'n' + Date.now() + n;
+						var html = $box.find( '.tdt-hslides__template' ).html().split( '__KEY__' ).join( key );
+						var $li = $( $.parseHTML( $.trim( html ) ) ).filter( 'li' );
+						$list.append( $li );
+						start( $li );
+						renumber();
+					} );
+					$box.closest( 'form' ).on( 'submit', function () {
+						if ( window.tinymce ) {
+							tinymce.triggerSave();
+						}
+					} );
+				} );
+
 				// Campo galería (slider del hero).
 				$( '.tdt-gallery' ).each( function () {
 					var $box = $( this );
@@ -1795,6 +2216,22 @@ class TeDotamos_Template_V1 {
 			} );
 		</script>
 		<style>
+			.tdt-hslides__list { margin: 0 0 10px; padding: 0; list-style: none; max-width: 1100px; }
+			.tdt-hslide { margin: 0 0 12px; border: 1px solid #c3c4c7; border-radius: 6px; background: #fff; }
+			.tdt-hslide__bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid #f0f0f1; }
+			.tdt-hslide__handle { cursor: move; color: #8c8f94; }
+			.tdt-hslide__summary { flex: 1; overflow: hidden; color: #646970; white-space: nowrap; text-overflow: ellipsis; }
+			.tdt-hslide__up, .tdt-hslide__down { font-size: 16px; text-decoration: none; }
+			.tdt-hslide__body { display: grid; grid-template-columns: 280px 1fr; gap: 16px; padding: 12px; }
+			.tdt-hslide.is-collapsed .tdt-hslide__body { display: none; }
+			.tdt-hslide.is-collapsed .tdt-hslide__bar { border-bottom: 0; }
+			.tdt-hslide__img { display: block; width: 100%; aspect-ratio: 12 / 5; margin: 0 0 8px; object-fit: cover; border-radius: 4px; background: #1b1d22; }
+			.tdt-hslide__media .button { margin: 6px 0 10px; }
+			.tdt-hslide__field { display: block; margin: 0 0 10px; }
+			.tdt-hslide__field > span { display: block; margin: 0 0 4px; font-weight: 600; }
+			.tdt-hslide__row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+			.tdt-hslide.ui-sortable-placeholder { visibility: visible !important; height: 48px; border: 2px dashed #2271b1; background: #f0f6fc; }
+			@media (max-width: 900px) { .tdt-hslide__body { grid-template-columns: 1fr; } }
 			.tdt-gallery__list { margin: 0 0 10px; padding: 0; list-style: none; font-size: 0; }
 			.tdt-gallery__item { position: relative; display: inline-block; vertical-align: top; width: 200px; height: 90px; margin: 0 10px 10px 0; border: 1px solid #c3c4c7; border-radius: 4px; overflow: hidden; background: #1b1d22; cursor: move; }
 			.tdt-gallery__item img { width: 100%; height: 100%; object-fit: cover; display: block; }
