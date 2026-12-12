@@ -92,6 +92,19 @@ class TeDotamos_Template_V1 {
 				'dcats_enabled'  => array( 'type' => 'checkbox', 'label' => 'Computador: en el desplegable "Categorías" del header, mostrar todas las categorías con su ícono (y sus subcategorías al pasar el ratón), en lugar del menú "Comprar por departamento"', 'default' => 1 ),
 				'mcats_enabled'  => array( 'type' => 'checkbox', 'label' => 'Celular: en el panel "Categoría" del menú inferior del celular, mostrar todas las categorías (como la página de categorías) con su ícono, en lugar del menú de Martfury', 'default' => 1, 'help' => 'El ícono de cada categoría se elige solo según el nombre; se puede cambiar en Productos → Categorías → Editar → "Ícono (TeDotamos)".' ),
 				'cats_hide_empty' => array( 'type' => 'checkbox', 'label' => 'No mostrar categorías sin productos', 'default' => 1, 'help' => 'En el desplegable del header, el menú del celular, la página de categorías y la portada. Desmarcada, salen también las vacías.' ),
+				'cats_order'     => array(
+					'type'    => 'select',
+					'label'   => 'Orden de las categorías principales',
+					'default' => 'menu',
+					'choices' => array(
+						'menu'      => 'El de Productos → Categorías (arrastrando)',
+						'name'      => 'Nombre A → Z',
+						'name_desc' => 'Nombre Z → A',
+						'count'     => 'Más productos primero',
+						'newest'    => 'Más nuevas primero',
+					),
+					'help'    => 'Desplegable del header, menú del celular, página de categorías y portada (si no eliges categorías a mano). Con la primera opción se ordenan arrastrando en Productos → Categorías.',
+				),
 				'mcats_title'    => array( 'type' => 'text', 'label' => 'Título del panel', 'default' => 'Categorías', 'help' => 'Enlaza a la página de categorías.' ),
 				'mcats_children' => array( 'type' => 'checkbox', 'label' => 'Mostrar las subcategorías (se despliegan al tocar la categoría)', 'default' => 1 ),
 			),
@@ -1054,6 +1067,25 @@ class TeDotamos_Template_V1 {
 		return 'https://wa.me/' . $phone . ( $text ? '?text=' . rawurlencode( $text ) : '' );
 	}
 
+	/**
+	 * Argumentos de orden de las categorías principales según «cats_order» (Menú de categorías). `menu` es el orden
+	 * que se arrastra en Productos → Categorías (argumento `menu_order` de WooCommerce).
+	 */
+	public static function order_args() {
+		switch ( self::get( 'cats_order' ) ) {
+			case 'name':
+				return array( 'orderby' => 'name', 'order' => 'ASC' );
+			case 'name_desc':
+				return array( 'orderby' => 'name', 'order' => 'DESC' );
+			case 'count':
+				return array( 'orderby' => 'count', 'order' => 'DESC' );
+			case 'newest':
+				return array( 'orderby' => 'term_id', 'order' => 'DESC' );
+			default:
+				return array( 'menu_order' => 'ASC' );
+		}
+	}
+
 	/** ¿Ocultar las categorías sin productos? (Menú de categorías → «cats_hide_empty») */
 	public static function hide_empty_cats() {
 		return (bool) self::get( 'cats_hide_empty' );
@@ -1071,9 +1103,8 @@ class TeDotamos_Template_V1 {
 				'taxonomy'   => 'product_cat',
 				'parent'     => 0,
 				'hide_empty' => self::hide_empty_cats(),
-				'menu_order' => 'ASC',
 				'exclude'    => self::excluded_default_category(),
-			)
+			) + self::order_args()
 		);
 
 		return is_wp_error( $terms ) ? array() : $terms;
@@ -1196,9 +1227,9 @@ class TeDotamos_Template_V1 {
 			$args['slug']    = $slugs;
 			$args['orderby'] = 'slug__in';
 		} else {
-			$args['parent']     = 0;
-			$args['menu_order'] = 'ASC';
-			$args['exclude']    = self::excluded_default_category();
+			$args['parent']  = 0;
+			$args['exclude'] = self::excluded_default_category();
+			$args            = array_merge( $args, self::order_args() );
 		}
 		$terms = get_terms( $args );
 

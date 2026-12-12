@@ -4,6 +4,11 @@ Todos los cambios importantes del tema TeDotamos. Formato basado en [Keep a Chan
 
 > ✍️ Antes de publicar, agrega arriba una sección `## [Sin publicar]` con los cambios. `npm run push-v -- patch|minor|major` la renombra a `## [X.Y.Z] - fecha`, y no publica si esa sección no existe.
 
+## [1.8.4] - 2026-12-12
+
+### ✨ Añadido
+- 🔀 **Plantilla V1 → Menú de categorías → «Orden de las categorías principales»**: el de Productos → Categorías (arrastrando, como hasta ahora y por defecto), nombre A→Z o Z→A, más productos primero o más nuevas primero. Aplica al desplegable del header, el menú del celular, la página de categorías y la portada.
+
 ## [1.8.3] - 2026-12-12
 
 ### ✨ Añadido
