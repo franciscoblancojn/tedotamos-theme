@@ -1778,6 +1778,85 @@ body.tdt-tpl-v1 .tdt-term-header__text p:last-child {
 	margin-bottom: 0;
 }
 
+/* Banner de categoría o marca (inc/tedotamos/class-archive-seo.php, render_banner()): ancho completo tras las migas,
+   mismo aspecto que el hero de la portada pero fijo. Con imagen de banner de la categoría: imagen + degradado oscuro;
+   sin ella: el degradado oscuro del hero. Texto siempre claro y el acento en el color primario. */
+body.tdt-tpl-v1 .tdt-term-banner__bg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	object-fit: cover;
+	object-position: center;
+}
+
+body.tdt-tpl-v1 .tdt-term-banner--image::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	background: linear-gradient(90deg, rgba(10, 11, 14, .92) 0%, rgba(10, 11, 14, .78) 38%, rgba(10, 11, 14, .35) 75%, rgba(10, 11, 14, .2) 100%);
+}
+
+body.tdt-tpl-v1 .tdt-term-banner__inner {
+	position: relative;
+	z-index: 2;
+	padding-top: 44px;
+	padding-bottom: 44px;
+}
+
+body.tdt-tpl-v1 .tdt-term-banner__title {
+	max-width: 760px;
+	margin: 0 0 14px;
+	color: #fff;
+	font-size: clamp(28px, 4vw, 44px);
+	font-weight: 800;
+	line-height: 1.1;
+	letter-spacing: -.02em;
+}
+
+body.tdt-tpl-v1 .tdt-banner__accent {
+	color: #ffb74d;
+}
+
+body.tdt-tpl-v1 .tdt-term-banner__text {
+	max-width: 760px;
+	color: rgba(255, 255, 255, .88);
+	font-size: 16px;
+	line-height: 1.6;
+}
+
+body.tdt-tpl-v1 .tdt-term-banner__text p {
+	margin: 0 0 10px;
+	color: inherit;
+}
+
+body.tdt-tpl-v1 .tdt-term-banner__text p:last-child {
+	margin-bottom: 0;
+}
+
+body.tdt-tpl-v1 .tdt-term-banner__text strong,
+body.tdt-tpl-v1 .tdt-term-banner__text b {
+	color: #fff;
+}
+
+body.tdt-tpl-v1 .tdt-term-banner__text a {
+	color: #ffb74d;
+	text-decoration: underline;
+}
+
+@media (max-width: 767px) {
+	body.tdt-tpl-v1 .tdt-term-banner__inner {
+		padding-top: 28px;
+		padding-bottom: 28px;
+	}
+
+	body.tdt-tpl-v1 .tdt-term-banner__text {
+		font-size: 14px;
+	}
+}
+
 /* Tarjetas de producto */
 body.tdt-tpl-v1.woocommerce ul.products li.product {
 	padding: 8px;

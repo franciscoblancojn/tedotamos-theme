@@ -4,6 +4,11 @@ Todos los cambios importantes del tema TeDotamos. Formato basado en [Keep a Chan
 
 > ✍️ Antes de publicar, agrega arriba una sección `## [Sin publicar]` con los cambios. `npm run push-v -- patch|minor|major` la renombra a `## [X.Y.Z] - fecha`, y no publica si esa sección no existe.
 
+## [1.7.0] - 2026-12-12
+
+### ✨ Añadido
+- 🖼️ **Banner de categoría y marca** (`inc/tedotamos/class-archive-seo.php`, `render_banner()`): justo después de las migas de pan, a todo el ancho y con el aspecto del hero de la portada, pero fijo (sin slider). Fondo: la primera imagen de «Banners» de la categoría (`mf_cat_banners_id`) con degradado oscuro; si no tiene, el degradado oscuro del hero. El texto va siempre claro: el H1 de la descripción (o el nombre del término) y el resto como párrafo, sin la caja blanca ni los colores en línea (los `<span>` pasan a acento naranja claro). Sustituye a la caja que salía junto a los filtros; solo en la página 1.
+
 ## [1.6.0] - 2026-12-12
 
 ### ✨ Añadido

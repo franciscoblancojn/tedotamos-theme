@@ -27,6 +27,8 @@ class TeDotamos_Archive_SEO {
 	public static function init() {
 		// Antes que la descripción de Martfury (woocommerce_archive_description, prioridad 10).
 		add_action( 'woocommerce_archive_description', array( __CLASS__, 'render_header' ), 9 );
+		// Tras las migas de pan (martfury_page_header, prioridad 10).
+		add_action( 'martfury_after_header', array( __CLASS__, 'render_banner' ), 20 );
 		add_filter( 'rank_math/frontend/title', array( __CLASS__, 'seo_title' ), 20 );
 		add_filter( 'rank_math/frontend/description', array( __CLASS__, 'seo_description' ), 20 );
 	}
@@ -61,21 +63,80 @@ class TeDotamos_Archive_SEO {
 
 			return;
 		}
-		$term = self::term();
-		if ( ! $term || self::has_h1( $term ) ) {
-			return;
+		// Categorías y marcas: el encabezado es el banner de ancho completo (render_banner()).
+	}
+
+	/** Primera imagen de «Banners» de la categoría (term meta de Martfury `mf_cat_banners_id`), o ''. */
+	private static function banner_image( WP_Term $term ) {
+		foreach ( array_filter( explode( ',', (string) get_term_meta( $term->term_id, 'mf_cat_banners_id', true ) ) ) as $id ) {
+			$url = wp_get_attachment_image_url( absint( $id ), 'full' );
+			if ( $url ) {
+				return $url;
+			}
 		}
-		if ( absint( get_query_var( 'paged' ) ) > 1 ) {
-			return; // en la página 2+ basta el título; Martfury también omite la descripción ahí si está configurado
+
+		return '';
+	}
+
+	/**
+	 * Limpia el HTML de la descripción para el banner: sin estilos ni clases en línea (traen caja blanca y colores
+	 * oscuros pensados para fondo claro), los <span> pasan a la clase de acento y los títulos menores a párrafos.
+	 */
+	private static function clean_html( $html ) {
+		$html = preg_replace( '#<h[2-6]\b[^>]*>#i', '<p>', (string) $html );
+		$html = preg_replace( '#</h[2-6]>#i', '</p>', $html );
+		$html = preg_replace( '#\s(?:style|class)=(?:"[^"]*"|\'[^\']*\')#i', '', $html );
+		$html = preg_replace( '#<span\b[^>]*>#i', '<span class="tdt-banner__accent">', $html );
+		$html = wp_kses(
+			$html,
+			array(
+				'p'      => array(),
+				'strong' => array(),
+				'b'      => array(),
+				'em'     => array(),
+				'br'     => array(),
+				'ul'     => array(),
+				'ol'     => array(),
+				'li'     => array(),
+				'a'      => array( 'href' => true ),
+				'span'   => array( 'class' => true ),
+			)
+		);
+
+		return trim( preg_replace( '#<p>\s*</p>#i', '', $html ) );
+	}
+
+	/**
+	 * Banner de ancho completo justo después de las migas de pan (hook `martfury_after_header`), con el aspecto del
+	 * hero de la portada pero fijo: imagen de banner de la categoría de fondo (o el degradado oscuro del hero si no
+	 * tiene) y texto claro. El título es el H1; si la descripción trae su propio <h1>, se reutiliza (con su acento) y
+	 * el resto pasa a texto. Sustituye a la descripción de Martfury, que quedaba en una caja blanca junto al filtro.
+	 */
+	public static function render_banner() {
+		$term = self::term();
+		if ( ! $term || absint( get_query_var( 'paged' ) ) > 1 ) {
+			return;
 		}
 		self::remove_martfury_description();
 
-		echo '<div class="term-description tdt-term-header">';
-		echo '<h1 class="tdt-term-header__title">' . esc_html( self::h1_text( $term ) ) . '</h1>';
-		if ( '' !== trim( wp_strip_all_tags( $term->description ) ) ) {
-			echo '<div class="tdt-term-header__text">' . wc_format_content( wp_kses_post( $term->description ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		$title = esc_html( self::h1_text( $term ) );
+		$text  = (string) $term->description;
+		if ( preg_match( '#<h1\b[^>]*>(.*?)</h1>#is', $text, $m ) ) {
+			$title = self::clean_html( $m[1] );
+			$text  = preg_replace( '#<h1\b.*?</h1>#is', '', $text, 1 );
 		}
-		echo '</div>';
+		$text  = self::clean_html( $text );
+		$image = self::banner_image( $term );
+
+		echo '<section class="tdt-hero tdt-term-banner' . ( $image ? ' tdt-term-banner--image' : '' ) . '">';
+		if ( $image ) {
+			echo '<img class="tdt-term-banner__bg" src="' . esc_url( $image ) . '" alt="" aria-hidden="true" decoding="async" fetchpriority="high" data-no-lazy="1">';
+		}
+		echo '<div class="tdt-container tdt-term-banner__inner"><h1 class="tdt-term-banner__title">' . $title . '</h1>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		if ( '' !== $text ) {
+			echo '<div class="tdt-term-banner__text">' . wpautop( $text ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		}
+		echo '</div></section>';
 	}
 
 	/** Quita el callback `taxonomy_archive_description` de Martfury (prioridad 10 o tras el contenido). */
