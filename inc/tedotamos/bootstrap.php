@@ -22,6 +22,7 @@ require_once __DIR__ . '/class-checkout-terms.php';
 require_once __DIR__ . '/class-cookie-notice.php';
 require_once __DIR__ . '/class-archive-seo.php';
 require_once __DIR__ . '/class-site-seo.php';
+require_once __DIR__ . '/class-term-redirects.php';
 
 TeDotamos_Updater::init();
 TeDotamos_Legacy_Plugins::init();
@@ -29,6 +30,7 @@ TeDotamos_Templates::init();
 TeDotamos_Category_Icons::init();
 TeDotamos_Archive_SEO::init();
 TeDotamos_Site_SEO::init();
+TeDotamos_Term_Redirects::init();
 TeDotamos_Search::init();
 TeDotamos_Translations::init();
 // Fuera de is_admin(): "after_switch_theme" puede dispararse en la primera visita al front.

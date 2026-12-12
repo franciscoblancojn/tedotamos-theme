@@ -4,6 +4,12 @@ Todos los cambios importantes del tema TeDotamos. Formato basado en [Keep a Chan
 
 > ✍️ Antes de publicar, agrega arriba una sección `## [Sin publicar]` con los cambios. `npm run push-v -- patch|minor|major` la renombra a `## [X.Y.Z] - fecha`, y no publica si esa sección no existe.
 
+## [1.8.3] - 2026-12-12
+
+### ✨ Añadido
+- 🗂️ **Plantilla V1 → Menú de categorías → «No mostrar categorías sin productos»** (activa por defecto, como se comportaba antes): se aplica al desplegable del header, el menú del celular, la página de categorías y la portada; desmarcada, salen también las vacías. Las marcas no cambian.
+- ↪️ **Redirección 301 de slugs viejos de categorías y marcas** (`inc/tedotamos/class-term-redirects.php`): al cambiar el slug de una categoría o marca de producto (en wp-admin o por la API), la URL anterior redirige a la nueva en vez de dar 404 (conserva `/page/N/` y la consulta). Solo actúa en 404. Mapa en la opción `tedotamos_term_old_slugs`.
+
 ## [1.8.2] - 2026-12-12
 
 ### ⚡ Mejorado

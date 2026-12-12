@@ -91,6 +91,7 @@ class TeDotamos_Template_V1 {
 			'Menú de categorías' => array(
 				'dcats_enabled'  => array( 'type' => 'checkbox', 'label' => 'Computador: en el desplegable "Categorías" del header, mostrar todas las categorías con su ícono (y sus subcategorías al pasar el ratón), en lugar del menú "Comprar por departamento"', 'default' => 1 ),
 				'mcats_enabled'  => array( 'type' => 'checkbox', 'label' => 'Celular: en el panel "Categoría" del menú inferior del celular, mostrar todas las categorías (como la página de categorías) con su ícono, en lugar del menú de Martfury', 'default' => 1, 'help' => 'El ícono de cada categoría se elige solo según el nombre; se puede cambiar en Productos → Categorías → Editar → "Ícono (TeDotamos)".' ),
+				'cats_hide_empty' => array( 'type' => 'checkbox', 'label' => 'No mostrar categorías sin productos', 'default' => 1, 'help' => 'En el desplegable del header, el menú del celular, la página de categorías y la portada. Desmarcada, salen también las vacías.' ),
 				'mcats_title'    => array( 'type' => 'text', 'label' => 'Título del panel', 'default' => 'Categorías', 'help' => 'Enlaza a la página de categorías.' ),
 				'mcats_children' => array( 'type' => 'checkbox', 'label' => 'Mostrar las subcategorías (se despliegan al tocar la categoría)', 'default' => 1 ),
 			),
@@ -1053,9 +1054,14 @@ class TeDotamos_Template_V1 {
 		return 'https://wa.me/' . $phone . ( $text ? '?text=' . rawurlencode( $text ) : '' );
 	}
 
+	/** ¿Ocultar las categorías sin productos? (Menú de categorías → «cats_hide_empty») */
+	public static function hide_empty_cats() {
+		return (bool) self::get( 'cats_hide_empty' );
+	}
+
 	/**
-	 * Todas las categorías principales con productos, en su orden (página de categorías y
-	 * panel de categorías del móvil).
+	 * Todas las categorías principales, en su orden (página de categorías y panel de categorías del móvil); las
+	 * vacías según `hide_empty_cats()`.
 	 *
 	 * @return WP_Term[]
 	 */
@@ -1064,7 +1070,7 @@ class TeDotamos_Template_V1 {
 			array(
 				'taxonomy'   => 'product_cat',
 				'parent'     => 0,
-				'hide_empty' => true,
+				'hide_empty' => self::hide_empty_cats(),
 				'menu_order' => 'ASC',
 				'exclude'    => self::excluded_default_category(),
 			)
@@ -1086,7 +1092,7 @@ class TeDotamos_Template_V1 {
 			$link     = get_term_link( $cat );
 			$children = array();
 			if ( self::get( 'mcats_children' ) ) {
-				$children = get_terms( array( 'taxonomy' => 'product_cat', 'parent' => $cat->term_id, 'hide_empty' => true, 'menu_order' => 'ASC' ) );
+				$children = get_terms( array( 'taxonomy' => 'product_cat', 'parent' => $cat->term_id, 'hide_empty' => self::hide_empty_cats(), 'menu_order' => 'ASC' ) );
 				$children = is_wp_error( $children ) ? array() : $children;
 			}
 			$active = is_tax( 'product_cat', $cat->term_id ) || ( is_tax( 'product_cat' ) && term_is_ancestor_of( $cat, get_queried_object(), 'product_cat' ) );
@@ -1134,7 +1140,7 @@ class TeDotamos_Template_V1 {
 		echo '<ul class="menu tdt-dcats">';
 		foreach ( self::top_categories() as $cat ) {
 			$link     = get_term_link( $cat );
-			$children = get_terms( array( 'taxonomy' => 'product_cat', 'parent' => $cat->term_id, 'hide_empty' => true, 'menu_order' => 'ASC' ) );
+			$children = get_terms( array( 'taxonomy' => 'product_cat', 'parent' => $cat->term_id, 'hide_empty' => self::hide_empty_cats(), 'menu_order' => 'ASC' ) );
 			$children = is_wp_error( $children ) ? array() : $children;
 			printf(
 				'<li class="menu-item tdt-dcats__item%s"><a href="%s"><span class="tdt-dcats__icon">%s</span><span class="tdt-dcats__name">%s</span>%s</a>',
@@ -1183,7 +1189,7 @@ class TeDotamos_Template_V1 {
 		$slugs = array_filter( (array) self::get( 'categories_selected' ) );
 		$args  = array(
 			'taxonomy'   => 'product_cat',
-			'hide_empty' => true,
+			'hide_empty' => self::hide_empty_cats(),
 			'number'     => $count,
 		);
 		if ( $slugs ) {
@@ -1406,7 +1412,7 @@ class TeDotamos_Template_V1 {
 		echo '<ul class="tdt-cats">';
 		foreach ( $categories as $cat ) {
 			$thumb_id = get_term_meta( $cat->term_id, 'thumbnail_id', true );
-			$children = $with_children ? get_terms( array( 'taxonomy' => 'product_cat', 'parent' => $cat->term_id, 'hide_empty' => true, 'menu_order' => 'ASC' ) ) : array();
+			$children = $with_children ? get_terms( array( 'taxonomy' => 'product_cat', 'parent' => $cat->term_id, 'hide_empty' => self::hide_empty_cats(), 'menu_order' => 'ASC' ) ) : array();
 			?>
 			<li>
 				<a href="<?php echo esc_url( get_term_link( $cat ) ); ?>">
