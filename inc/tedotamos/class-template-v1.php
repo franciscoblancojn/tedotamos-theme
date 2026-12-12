@@ -1906,18 +1906,21 @@ class TeDotamos_Template_V1 {
 		<p class="description">Íconos disponibles: <code><?php echo esc_html( self::icon_names() ); ?></code></p>
 		<form method="post" action="options.php">
 			<?php settings_fields( 'tedotamos_v1' ); ?>
+			<?php $first_section = true; ?>
 			<?php foreach ( self::schema() as $section => $fields ) : ?>
-				<h2 class="title"><?php echo esc_html( $section ); ?></h2>
-				<table class="form-table" role="presentation">
+				<details class="tdt-acc" name="tdt-v1-sections"<?php echo $first_section ? ' open' : ''; ?>>
+				<summary class="tdt-acc__title"><?php echo esc_html( $section ); ?></summary>
+				<div class="tdt-grid">
+					<?php $first_section = false; ?>
 					<?php foreach ( $fields as $key => $f ) : ?>
 						<?php
 						$id    = 'tdt-v1-' . $key;
 						$value = self::get( $key );
 						$field = $name . '[' . $key . ']';
 						?>
-						<tr>
-							<th scope="row"><label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $f['label'] ); ?></label></th>
-							<td>
+						<div class="tdt-f tdt-f--<?php echo esc_attr( $f['type'] ); ?>">
+							<label class="tdt-f__label" for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $f['label'] ); ?></label>
+							<div class="tdt-f__ctl">
 								<?php
 								switch ( $f['type'] ) {
 									case 'checkbox':
@@ -1980,15 +1983,23 @@ class TeDotamos_Template_V1 {
 									echo '<p class="description">' . wp_kses( $f['help'], array( 'code' => array() ) ) . '</p>';
 								}
 								?>
-							</td>
-						</tr>
+							</div>
+						</div>
 					<?php endforeach; ?>
-				</table>
+				</div>
+				</details>
 			<?php endforeach; ?>
 			<?php submit_button(); ?>
 		</form>
 		<script>
 			jQuery( function ( $ ) {
+				// Acordeón: solo una sección abierta (el atributo name de <details> ya lo hace en los
+				// navegadores nuevos; esto cubre los antiguos).
+				$( '.tdt-acc' ).on( 'toggle', function () {
+					if ( this.open ) {
+						$( '.tdt-acc[open]' ).not( this ).prop( 'open', false );
+					}
+				} );
 				$( '.tdt-media' ).on( 'click', function ( e ) {
 					e.preventDefault();
 					var target = $( '#' + $( this ).data( 'target' ) );
@@ -2244,7 +2255,24 @@ class TeDotamos_Template_V1 {
 			} );
 		</script>
 		<style>
-			.tdt-hslides__list { margin: 0 0 10px; padding: 0; list-style: none; max-width: 1100px; }
+			.tdt-acc { max-width: 1600px; margin: 0 0 10px; border: 1px solid #c3c4c7; border-radius: 6px; background: #fff; }
+			.tdt-acc__title { padding: 12px 16px; font-size: 15px; font-weight: 600; cursor: pointer; user-select: none; }
+			.tdt-acc[open] > .tdt-acc__title { border-bottom: 1px solid #dcdcde; background: #f6f7f7; }
+			.tdt-acc__title:hover { color: #2271b1; }
+			.tdt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px 28px; padding: 18px 16px 20px; }
+			.tdt-f { min-width: 0; }
+			.tdt-f__label { display: block; margin: 0 0 6px; font-weight: 600; line-height: 1.4; }
+			.tdt-f--checkbox { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 2px 8px; }
+			.tdt-f--checkbox .tdt-f__ctl { display: contents; }
+			.tdt-f--checkbox .tdt-f__label { grid-column: 2; grid-row: 1; margin: 0; }
+			.tdt-f--checkbox input[type=checkbox] { grid-column: 1; grid-row: 1; margin: 2px 0 0; }
+			.tdt-f--checkbox .description { grid-column: 2; grid-row: 2; margin: 0; }
+			.tdt-f--textarea, .tdt-f--lines, .tdt-f--hero_items, .tdt-f--brand_items, .tdt-f--gallery, .tdt-f--terms, .tdt-f--term { grid-column: 1 / -1; }
+			.tdt-f .regular-text, .tdt-f select, .tdt-f input[type=url], .tdt-f input[type=text] { width: 100%; max-width: none; }
+			.tdt-f input[type=number] { width: 120px; }
+			.tdt-f .description { margin: 6px 0 0; }
+			.tdt-f--image .regular-text { width: calc(100% - 130px); }
+			.tdt-hslides__list { margin: 0 0 10px; padding: 0; list-style: none; max-width: none; }
 			.tdt-hslide { margin: 0 0 12px; border: 1px solid #c3c4c7; border-radius: 6px; background: #fff; }
 			.tdt-hslide__bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid #f0f0f1; }
 			.tdt-hslide__handle { cursor: move; color: #8c8f94; }

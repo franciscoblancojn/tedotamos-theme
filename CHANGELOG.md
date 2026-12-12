@@ -4,6 +4,14 @@ Todos los cambios importantes del tema TeDotamos. Formato basado en [Keep a Chan
 
 > ✍️ Antes de publicar, agrega arriba una sección `## [Sin publicar]` con los cambios. `npm run push-v -- patch|minor|major` la renombra a `## [X.Y.Z] - fecha`, y no publica si esa sección no existe.
 
+## [1.8.1] - 2026-12-12
+
+### ✨ Añadido
+- 🎨 **Plantilla V1 → Banners**: degradado global (color inicial y final, variables `--tdt-banner-a/b`) para todos los banners (slides de la portada, página de categorías, categorías y marcas); espacio arriba/abajo en computador y celular, uno para el slider de la portada y otro para los demás banners; y la casilla «usar la imagen de la categoría padre (y la del padre del padre…) si la categoría no tiene imagen de banner» (activa por defecto; sin ninguna imagen queda el degradado).
+
+### ⚡ Mejorado
+- 🧩 **Apariencia → TeDotamos → Plantilla V1**: cada sección es un desplegable de los que solo se abre uno a la vez (arranca abierta la primera) y los campos se reparten en cuadrícula aprovechando el ancho. Las listas, textos largos, slides, logos y categorías ocupan todo el ancho.
+
 ## [1.8.0] - 2026-12-12
 
 ### ⚡ Mejorado
