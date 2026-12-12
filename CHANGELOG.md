@@ -4,6 +4,11 @@ Todos los cambios importantes del tema TeDotamos. Formato basado en [Keep a Chan
 
 > ✍️ Antes de publicar, agrega arriba una sección `## [Sin publicar]` con los cambios. `npm run push-v -- patch|minor|major` la renombra a `## [X.Y.Z] - fecha`, y no publica si esa sección no existe.
 
+## [1.5.24] - 2026-12-11
+
+### ⚡ Mejorado
+- 🔎 **SEO de categorías y marcas** (`inc/tedotamos/class-archive-seo.php`): el catálogo ocultaba el título de la página, así que solo había H1 si se escribía a mano dentro de la descripción; las marcas y unas 50 categorías no tenían. Ahora, si la descripción no trae `<h1>`, se muestra una caja con el **H1 (nombre del término)** y la descripción debajo (estilo en `css/templates/v1.css`, bloque «Encabezado de categoría o marca»). Si el término no tiene título propio en Rank Math, el título pasa a «<término> | Precio de fábrica en Colombia | TeDotamos.com»; sin descripción ni meta propia, se genera la **meta description** con la cantidad de productos. Las categorías que ya tienen H1 propio no cambian.
+
 ## [1.5.23] - 2026-12-03
 
 ### ⚡ Mejorado

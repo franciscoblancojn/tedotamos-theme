@@ -1605,6 +1605,36 @@ body.tdt-tpl-v1 .woocommerce-products-header .term-description {
 	border-radius: var(--tdt-radius);
 }
 
+/* Encabezado de categoría o marca sin H1 propio (inc/tedotamos/class-archive-seo.php) */
+body.tdt-tpl-v1 .tdt-term-header {
+	margin: 5px 0 16px;
+	padding: 12px 20px;
+	border: 1px solid var(--tdt-border);
+	border-radius: var(--tdt-radius);
+	background: #fff;
+	text-align: center;
+}
+
+body.tdt-tpl-v1 .tdt-term-header__title {
+	margin: 0 0 5px;
+	color: var(--tdt-dark);
+	font-size: 24px;
+	font-weight: 800;
+	line-height: 1.15;
+}
+
+body.tdt-tpl-v1 .tdt-term-header__text {
+	max-width: 900px;
+	margin: 0 auto;
+	color: var(--tdt-muted);
+	font-size: 14px;
+	line-height: 1.45;
+}
+
+body.tdt-tpl-v1 .tdt-term-header__text p:last-child {
+	margin-bottom: 0;
+}
+
 /* Tarjetas de producto */
 body.tdt-tpl-v1.woocommerce ul.products li.product {
 	padding: 8px;
