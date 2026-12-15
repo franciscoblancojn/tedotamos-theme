@@ -4,6 +4,11 @@ Todos los cambios importantes del tema TeDotamos. Formato basado en [Keep a Chan
 
 > ✍️ Antes de publicar, agrega arriba una sección `## [Sin publicar]` con los cambios. `npm run push-v -- patch|minor|major` la renombra a `## [X.Y.Z] - fecha`, y no publica si esa sección no existe.
 
+## [1.8.7] - 2026-12-14
+
+### ⚡ Mejorado
+- 🔠 **Descripción del producto con el mismo aspecto en todas las fichas** (`css/tedotamos.css`): títulos H1/H2 a 18 px (17 px en celular) y H3 a 16 px, en gris oscuro y semibold (antes 30–36 px en negro); la tabla de características con bordes, encabezado con fondo, filas alternas y la primera columna en negrita; las preguntas frecuentes en recuadros clicables.
+
 ## [1.8.6] - 2026-12-12
 
 ### ✨ Añadido

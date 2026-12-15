@@ -1968,3 +1968,99 @@ body.woocommerce-order-received .woocommerce-order .woocommerce-customer-details
     font-size: 16px;
   }
 }
+
+/* TeDotamos: descripción del producto con el mismo aspecto en todas las fichas (formato: skill ficha-producto-tedotamos).
+   Antes el H2 salía a 30 px y el H1 a 36 px, negros, con texto de 14 px, y la tabla sin bordes. */
+.single-product .woocommerce-Tabs-panel--description h1,
+.single-product .woocommerce-Tabs-panel--description h2 {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #3d4451;
+  margin: 26px 0 12px;
+}
+
+.single-product .woocommerce-Tabs-panel--description h3 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #3d4451;
+  margin: 20px 0 10px;
+}
+
+.single-product .woocommerce-Tabs-panel--description h4,
+.single-product .woocommerce-Tabs-panel--description h5,
+.single-product .woocommerce-Tabs-panel--description h6 {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #3d4451;
+  margin: 18px 0 8px;
+}
+
+.single-product .woocommerce-Tabs-panel--description > :first-child,
+.single-product .woocommerce-Tabs-panel--description > h2:first-of-type {
+  margin-top: 0;
+}
+
+.single-product .woocommerce-Tabs-panel--description table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #e3e6ea;
+  border-radius: 6px;
+  margin: 0 0 20px;
+}
+
+.single-product .woocommerce-Tabs-panel--description th,
+.single-product .woocommerce-Tabs-panel--description td {
+  border: 1px solid #e3e6ea;
+  padding: 9px 14px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.single-product .woocommerce-Tabs-panel--description th {
+  background: #f3f5f8;
+  color: #3d4451;
+  font-weight: 600;
+  text-transform: none;
+}
+
+.single-product .woocommerce-Tabs-panel--description tbody tr:nth-child(even) td {
+  background: #fafbfc;
+}
+
+.single-product .woocommerce-Tabs-panel--description td:first-child {
+  width: 32%;
+  color: #3d4451;
+  font-weight: 600;
+}
+
+.single-product .woocommerce-Tabs-panel--description details {
+  border: 1px solid #e3e6ea;
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+}
+
+.single-product .woocommerce-Tabs-panel--description summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #3d4451;
+}
+
+.single-product .woocommerce-Tabs-panel--description details p {
+  margin: 8px 0 0;
+}
+
+@media (max-width: 767px) {
+  .single-product .woocommerce-Tabs-panel--description h1,
+  .single-product .woocommerce-Tabs-panel--description h2 {
+    font-size: 17px;
+    margin: 22px 0 10px;
+  }
+
+  .single-product .woocommerce-Tabs-panel--description td:first-child {
+    width: 40%;
+  }
+}
