@@ -2026,7 +2026,13 @@ body.woocommerce-order-received .woocommerce-order .woocommerce-customer-details
   text-transform: none;
 }
 
-.single-product .woocommerce-Tabs-panel--description tbody tr:nth-child(even) td {
+.single-product .woocommerce-Tabs-panel--description tbody tr:first-child td {
+  background: #f3f5f8;
+  color: #3d4451;
+  font-weight: 600;
+}
+
+.single-product .woocommerce-Tabs-panel--description tbody tr:nth-child(even):not(:first-child) td {
   background: #fafbfc;
 }
 

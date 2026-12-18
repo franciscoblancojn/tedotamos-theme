@@ -4,6 +4,13 @@ Todos los cambios importantes del tema TeDotamos. Formato basado en [Keep a Chan
 
 > ✍️ Antes de publicar, agrega arriba una sección `## [Sin publicar]` con los cambios. `npm run push-v -- patch|minor|major` la renombra a `## [X.Y.Z] - fecha`, y no publica si esa sección no existe.
 
+## [1.8.8] - 2026-12-18
+
+### ⚡ Mejorado
+- 🏷️ **Schema de producto con la marca** (`brand`): Rank Math no la ponía en ninguna ficha y Google Merchant la pide. Sale de la marca del producto (WooCommerce Brands).
+- 🧭 **Migas de pan en el schema** (`BreadcrumbList`) en productos, categorías y marcas: Inicio › categoría › subcategoría › página, enlazadas desde la página. Se veían en la web pero Google no las tenía marcadas.
+- 📋 La tabla de características de la descripción del producto toma la **primera fila como encabezado** (fondo gris y negrita) aunque venga en `<td><strong>` en lugar de `<th>`: es el formato que permite la ficha del cliente.
+
 ## [1.8.7] - 2026-12-14
 
 ### ⚡ Mejorado

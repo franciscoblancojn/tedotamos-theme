@@ -8,6 +8,9 @@
  * - Título roto «… - <sitio><texto>»: se quita lo que queda pegado después del nombre del sitio.
  * - Schema de la portada: sin `Article` ni `Person` (la portada no es un artículo); la organización se llama como la
  *   marca (`name` = nombre del sitio) y conserva la razón social en `legalName`.
+ * - Schema de productos: `brand` con la marca del producto (WooCommerce Brands) si Rank Math no la pone.
+ * - `BreadcrumbList` en productos, categorías y marcas (Inicio › categoría padre › subcategoría › página; en productos,
+ *   la categoría principal de Rank Math o la más profunda) si Rank Math no la genera, enlazada desde la página.
  * - Categorías de ofertas (slug en NOINDEX_CAT_SLUGS y sus hijas): `noindex, follow` y fuera del sitemap.
  * - Carrito, finalizar compra y mi cuenta fuera del sitemap.
  * - /llms.txt propio (reemplaza al de Rank Math): quiénes somos, categorías y marcas con su descripción y páginas
@@ -172,9 +175,127 @@ class TeDotamos_Site_SEO {
 			if ( isset( $entity['@id'] ) && '#organization' === substr( (string) $entity['@id'], -13 ) && ! empty( $entity['legalName'] ) ) {
 				$data[ $key ]['name'] = self::site();
 			}
+			if ( is_singular( 'product' ) && array_intersect( $types, array( 'Product', 'ProductGroup' ) ) && empty( $entity['brand'] ) ) {
+				$brand = self::product_brand( get_queried_object_id() );
+				if ( $brand ) {
+					$data[ $key ]['brand'] = array( '@type' => 'Brand', 'name' => $brand );
+				}
+			}
+		}
+
+		$has_breadcrumb = false;
+		foreach ( $data as $entity ) {
+			if ( is_array( $entity ) && in_array( 'BreadcrumbList', (array) ( $entity['@type'] ?? array() ), true ) ) {
+				$has_breadcrumb = true;
+			}
+		}
+		if ( ! $has_breadcrumb ) {
+			$items = self::breadcrumb_items();
+			if ( count( $items ) > 1 ) {
+				$list = array();
+				foreach ( $items as $i => $item ) {
+					$list[] = array( '@type' => 'ListItem', 'position' => $i + 1, 'name' => $item[0], 'item' => $item[1] );
+				}
+				$id                     = self::current_url() . '#breadcrumb';
+				$data['BreadcrumbList'] = array( '@type' => 'BreadcrumbList', '@id' => $id, 'itemListElement' => $list );
+				foreach ( $data as $key => $entity ) {
+					if ( is_array( $entity ) && array_intersect( (array) ( $entity['@type'] ?? array() ), array( 'WebPage', 'ItemPage', 'CollectionPage' ) ) && empty( $entity['breadcrumb'] ) ) {
+						$data[ $key ]['breadcrumb'] = array( '@id' => $id );
+					}
+				}
+			}
 		}
 
 		return $data;
+	}
+
+	// ------------------------------------------------------------------ schema: marca y migas de pan
+
+	/** Nombre de la marca del producto (WooCommerce Brands), vacío si no tiene. */
+	private static function product_brand( $product_id ) {
+		if ( ! taxonomy_exists( 'product_brand' ) ) {
+			return '';
+		}
+		$terms = get_the_terms( $product_id, 'product_brand' );
+		if ( empty( $terms ) || is_wp_error( $terms ) ) {
+			return '';
+		}
+
+		return html_entity_decode( $terms[0]->name, ENT_QUOTES, 'UTF-8' );
+	}
+
+	private static function current_url() {
+		if ( is_singular() ) {
+			return get_permalink( get_queried_object_id() );
+		}
+		$term = get_queried_object();
+		if ( $term instanceof WP_Term ) {
+			$link = get_term_link( $term );
+
+			return is_string( $link ) ? $link : home_url( '/' );
+		}
+
+		return home_url( '/' );
+	}
+
+	/** Cadena de un término con sus padres: [[nombre, url], …] desde la raíz. */
+	private static function term_chain( $term ) {
+		$chain = array();
+		while ( $term instanceof WP_Term ) {
+			$link = get_term_link( $term );
+			if ( is_string( $link ) ) {
+				array_unshift( $chain, array( html_entity_decode( $term->name, ENT_QUOTES, 'UTF-8' ), $link ) );
+			}
+			$term = $term->parent ? get_term( $term->parent, $term->taxonomy ) : null;
+		}
+
+		return $chain;
+	}
+
+	/** Categoría que se muestra para un producto: la principal de Rank Math o la más profunda. */
+	private static function product_category( $product_id ) {
+		$primary = (int) get_post_meta( $product_id, 'rank_math_primary_product_cat', true );
+		if ( $primary ) {
+			$term = get_term( $primary, 'product_cat' );
+			if ( $term instanceof WP_Term ) {
+				return $term;
+			}
+		}
+		$terms = get_the_terms( $product_id, 'product_cat' );
+		if ( empty( $terms ) || is_wp_error( $terms ) ) {
+			return null;
+		}
+		$best = null;
+		$best_depth = -1;
+		foreach ( $terms as $term ) {
+			$depth = count( get_ancestors( $term->term_id, 'product_cat', 'taxonomy' ) );
+			if ( $depth > $best_depth ) {
+				$best = $term;
+				$best_depth = $depth;
+			}
+		}
+
+		return $best;
+	}
+
+	/**
+	 * Migas de pan para el schema (BreadcrumbList) en productos, categorías y marcas: Inicio › categoría padre ›
+	 * subcategoría › página. Las mismas que se ven en la página (sin la tienda, que no aporta).
+	 */
+	private static function breadcrumb_items() {
+		$items = array( array( __( 'Inicio', 'martfury' ), home_url( '/' ) ) );
+		if ( is_singular( 'product' ) ) {
+			$id   = get_queried_object_id();
+			$cat  = self::product_category( $id );
+			$items = array_merge( $items, $cat ? self::term_chain( $cat ) : array() );
+			$items[] = array( html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' ), get_permalink( $id ) );
+		} elseif ( is_tax( array( 'product_cat', 'product_brand' ) ) ) {
+			$items = array_merge( $items, self::term_chain( get_queried_object() ) );
+		} else {
+			return array();
+		}
+
+		return $items;
 	}
 
 	// ------------------------------------------------------------------ llms.txt
