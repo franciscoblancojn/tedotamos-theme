@@ -137,7 +137,8 @@ class TeDotamos_Site_SEO {
 		if ( 'term' === $type && self::is_noindex_term( $object ) ) {
 			return false;
 		}
-		if ( 'post' === $type && $object instanceof WP_Post && in_array( (int) $object->ID, self::private_page_ids(), true ) ) {
+		// Rank Math pasa las entradas como objetos de su propia consulta (stdClass), no como WP_Post.
+		if ( 'post' === $type && is_object( $object ) && isset( $object->ID ) && in_array( (int) $object->ID, self::private_page_ids(), true ) ) {
 			return false;
 		}
 

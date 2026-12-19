@@ -4,6 +4,11 @@ Todos los cambios importantes del tema TeDotamos. Formato basado en [Keep a Chan
 
 > ✍️ Antes de publicar, agrega arriba una sección `## [Sin publicar]` con los cambios. `npm run push-v -- patch|minor|major` la renombra a `## [X.Y.Z] - fecha`, y no publica si esa sección no existe.
 
+## [1.8.10] - 2026-12-19
+
+### 🐛 Corregido
+- 🗺️ **Carrito, finalizar compra y mi cuenta salían en el sitemap** (`page-sitemap.xml`) aunque son `noindex`: Rank Math pasa las páginas al filtro `rank_math/sitemap/entry` como `stdClass` y no como `WP_Post`, así que el filtro nunca las quitaba. Search Console las contaba como «Excluida por noindex» y «Página con redirección» dentro de las enviadas.
+
 ## [1.8.9] - 2026-12-19
 
 ### ⚡ Mejorado
