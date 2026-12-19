@@ -4,6 +4,11 @@ Todos los cambios importantes del tema TeDotamos. Formato basado en [Keep a Chan
 
 > ✍️ Antes de publicar, agrega arriba una sección `## [Sin publicar]` con los cambios. `npm run push-v -- patch|minor|major` la renombra a `## [X.Y.Z] - fecha`, y no publica si esa sección no existe.
 
+## [1.8.9] - 2026-12-19
+
+### ⚡ Mejorado
+- ↩️ **Política de devoluciones en el schema de productos** (`hasMerchantReturnPolicy` en la oferta): 5 días, devolución por transportadora y envío a cargo del comprador en cambios voluntarios, con enlace a la página de cambios y devoluciones. Google Merchant avisaba que faltaba. Filtro `tedotamos_return_policy` para cambiarla.
+
 ## [1.8.8] - 2026-12-18
 
 ### ⚡ Mejorado

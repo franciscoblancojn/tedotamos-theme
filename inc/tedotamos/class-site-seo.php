@@ -8,7 +8,8 @@
  * - Título roto «… - <sitio><texto>»: se quita lo que queda pegado después del nombre del sitio.
  * - Schema de la portada: sin `Article` ni `Person` (la portada no es un artículo); la organización se llama como la
  *   marca (`name` = nombre del sitio) y conserva la razón social en `legalName`.
- * - Schema de productos: `brand` con la marca del producto (WooCommerce Brands) si Rank Math no la pone.
+ * - Schema de productos: `brand` con la marca del producto (WooCommerce Brands) si Rank Math no la pone, y
+ *   `hasMerchantReturnPolicy` en la oferta (5 días, según la página de cambios y devoluciones).
  * - `BreadcrumbList` en productos, categorías y marcas (Inicio › categoría padre › subcategoría › página; en productos,
  *   la categoría principal de Rank Math o la más profunda) si Rank Math no la genera, enlazada desde la página.
  * - Categorías de ofertas (slug en NOINDEX_CAT_SLUGS y sus hijas): `noindex, follow` y fuera del sitemap.
@@ -181,6 +182,9 @@ class TeDotamos_Site_SEO {
 					$data[ $key ]['brand'] = array( '@type' => 'Brand', 'name' => $brand );
 				}
 			}
+			if ( is_singular( 'product' ) && array_intersect( $types, array( 'Product', 'ProductGroup' ) ) && ! empty( $entity['offers'] ) ) {
+				$data[ $key ]['offers'] = self::add_return_policy( $entity['offers'] );
+			}
 		}
 
 		$has_breadcrumb = false;
@@ -209,7 +213,50 @@ class TeDotamos_Site_SEO {
 		return $data;
 	}
 
-	// ------------------------------------------------------------------ schema: marca y migas de pan
+	// ------------------------------------------------------------------ schema: marca, devoluciones y migas de pan
+
+	/**
+	 * Política de devoluciones (MerchantReturnPolicy) según la página de cambios y devoluciones del sitio: 5 días
+	 * hábiles, por correo/transportadora, envío a cargo del comprador en cambios voluntarios. Filtro
+	 * `tedotamos_return_policy` (array; vacío = no publicar).
+	 */
+	private static function return_policy() {
+		$page   = get_page_by_path( 'reembolso_devoluciones' );
+		$policy = array(
+			'@type'                => 'MerchantReturnPolicy',
+			'applicableCountry'    => 'CO',
+			'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
+			'merchantReturnDays'   => 5,
+			'returnMethod'         => 'https://schema.org/ReturnByMail',
+			'returnFees'           => 'https://schema.org/ReturnFeesCustomerResponsibility',
+		);
+		if ( $page ) {
+			$policy['merchantReturnLink'] = get_permalink( $page );
+		}
+
+		return apply_filters( 'tedotamos_return_policy', $policy );
+	}
+
+	private static function add_return_policy( $offers ) {
+		$policy = self::return_policy();
+		if ( empty( $policy ) || ! is_array( $offers ) ) {
+			return $offers;
+		}
+		if ( isset( $offers['@type'] ) ) {
+			if ( empty( $offers['hasMerchantReturnPolicy'] ) ) {
+				$offers['hasMerchantReturnPolicy'] = $policy;
+			}
+
+			return $offers;
+		}
+		foreach ( $offers as $i => $offer ) {
+			if ( is_array( $offer ) && empty( $offer['hasMerchantReturnPolicy'] ) ) {
+				$offers[ $i ]['hasMerchantReturnPolicy'] = $policy;
+			}
+		}
+
+		return $offers;
+	}
 
 	/** Nombre de la marca del producto (WooCommerce Brands), vacío si no tiene. */
 	private static function product_brand( $product_id ) {
