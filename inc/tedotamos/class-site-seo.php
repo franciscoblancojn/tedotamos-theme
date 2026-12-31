@@ -14,6 +14,9 @@
  *   la categoría principal de Rank Math o la más profunda) si Rank Math no la genera, enlazada desde la página.
  * - Categorías de ofertas (slug en NOINDEX_CAT_SLUGS y sus hijas): `noindex, follow` y fuera del sitemap.
  * - Carrito, finalizar compra y mi cuenta fuera del sitemap.
+ * - Enlaces de acción de favoritos y comparar (`?add-to-wishlist=`, `?add_to_compare=`, `?remove_compare_item=`):
+ *   `Disallow` en robots.txt y `rel="nofollow"` en los botones, para que Google no rastree cientos de copias de
+ *   cada página (Search Console las listaba como «Página alternativa con etiqueta canónica adecuada»).
  * - /llms.txt propio (reemplaza al de Rank Math): quiénes somos, categorías y marcas con su descripción y páginas
  *   de información. Filtro `tedotamos_llms_txt` (false = dejar el de Rank Math).
  *
@@ -40,6 +43,10 @@ class TeDotamos_Site_SEO {
 		add_filter( 'tedotamos_site_title_tag', array( __CLASS__, 'site_title_tag' ) );
 		add_filter( 'tedotamos_page_title_tag', array( __CLASS__, 'page_title_tag' ) );
 		add_action( 'init', array( __CLASS__, 'serve_llms_txt' ), 1 );
+		add_filter( 'robots_txt', array( __CLASS__, 'robots_txt' ), 100, 2 );
+		foreach ( array( 'wcboost_wishlist_loop_add_to_wishlist_link', 'wcboost_wishlist_single_add_to_wishlist_link', 'wcboost_products_compare_loop_add_to_compare_link', 'wcboost_products_compare_single_add_to_compare_link' ) as $hook ) {
+			add_filter( $hook, array( __CLASS__, 'nofollow_link' ), 20 );
+		}
 		foreach ( array( 'edited_term', 'created_term', 'delete_term', 'save_post_page' ) as $hook ) {
 			add_action( $hook, array( __CLASS__, 'clear_llms_cache' ) );
 		}
@@ -143,6 +150,40 @@ class TeDotamos_Site_SEO {
 		}
 
 		return $url;
+	}
+
+	// ------------------------------------------------------------------ enlaces de acción (favoritos y comparar)
+
+	/** Parámetros de acción que no deben rastrearse (cambian la sesión, no el contenido). */
+	const ACTION_PARAMS = array( 'add-to-wishlist', 'remove-from-wishlist', 'add_to_compare', 'add-to-compare', 'remove_compare_item' );
+
+	public static function robots_txt( $output, $public ) {
+		if ( ! $public ) {
+			return $output;
+		}
+		$params = (array) apply_filters( 'tedotamos_robots_action_params', self::ACTION_PARAMS );
+		$lines  = array();
+		foreach ( $params as $param ) {
+			$line = 'Disallow: /*?*' . $param . '=';
+			if ( false === strpos( $output, $line ) ) {
+				$lines[] = $line;
+			}
+		}
+		if ( ! $lines ) {
+			return $output;
+		}
+		$block = "# TeDotamos: botones de favoritos y comparar\n" . implode( "\n", $lines ) . "\n";
+		// Dentro del grupo «User-agent: *» (antes de la primera línea Sitemap, si la hay).
+		$pos = strpos( $output, 'Sitemap:' );
+		return false === $pos ? rtrim( $output ) . "\n" . $block : substr( $output, 0, $pos ) . $block . "\n" . substr( $output, $pos );
+	}
+
+	public static function nofollow_link( $html ) {
+		if ( ! is_string( $html ) || false !== strpos( $html, 'rel="nofollow' ) ) {
+			return $html;
+		}
+
+		return preg_replace( '/<a\s/', '<a rel="nofollow" ', $html, 1 );
 	}
 
 	// ------------------------------------------------------------------ H1 únicos

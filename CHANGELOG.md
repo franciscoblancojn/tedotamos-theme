@@ -4,6 +4,11 @@ Todos los cambios importantes del tema TeDotamos. Formato basado en [Keep a Chan
 
 > ✍️ Antes de publicar, agrega arriba una sección `## [Sin publicar]` con los cambios. `npm run push-v -- patch|minor|major` la renombra a `## [X.Y.Z] - fecha`, y no publica si esa sección no existe.
 
+## [1.8.11] - 2026-12-30
+
+### ⚡ Mejorado
+- 🤖 **Botones de favoritos y comparar fuera del rastreo de Google**: `robots.txt` añade `Disallow` para `?add-to-wishlist=`, `?remove-from-wishlist=`, `?add_to_compare=`, `?add-to-compare=` y `?remove_compare_item=` (filtro `tedotamos_robots_action_params`), y los botones de WCBoost llevan `rel="nofollow"`. Search Console listaba ~850 copias de páginas con esos parámetros como «Página alternativa con etiqueta canónica adecuada» y gastaba el rastreo en ellas.
+
 ## [1.8.10] - 2026-12-19
 
 ### 🐛 Corregido
